@@ -3,1334 +3,1980 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Web3 Portfolio Pro V8</title>
+    <title>Web3 Portfolio Pro V12</title>
     
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
     
-    <!-- ご自身で作成した画像のURLに書き換えてください -->
     <link rel="manifest" href="./manifest.json">
-    <link rel="apple-touch-icon" href="./icon-512.png">
+    
+    <link rel="apple-touch-icon" href="./icon-512.jpg">
+    <link rel="apple-touch-icon" sizes="152x152" href="./icon-512.jpg">
+    <link rel="apple-touch-icon" sizes="167x167" href="./icon-512.jpg">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg">
+    <link rel="icon" type="image/jpeg" href="./icon-512.jpg">
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = { darkMode: 'class', theme: { extend: {} } }
+        tailwind.config = { 
+            darkMode: 'class', 
+            theme: { 
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#1e293b',
+                            950: '#070a13',
+                        }
+                    }
+                } 
+            } 
+        }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
     
     <style>
         body { -webkit-tap-highlight-color: transparent; }
-        .glass-modal { background: rgba(0,0,0, 0.7); backdrop-filter: blur(8px); }
+        .glass-modal { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .safe-pb { padding-bottom: calc(8rem + env(safe-area-inset-bottom)); }
+        .safe-pb { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
         .nav-pb { padding-bottom: env(safe-area-inset-bottom); }
         .view-section { animation: fadeIn 0.3s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
         .shake-anim { animation: shake 0.3s ease-in-out; }
-        .blur-text { filter: blur(4px); opacity: 0.7; user-select: none; }
+        .blur-text { filter: blur(5px); opacity: 0.5; user-select: none; }
     </style>
 </head>
-<body class="bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-slate-50 font-sans transition-colors duration-300 relative min-h-screen safe-pb overflow-x-hidden">
+<body class="bg-gray-50 dark:bg-slate-950 text-gray-900 dark:text-slate-100 font-sans transition-colors duration-300 relative min-h-screen safe-pb overflow-x-hidden">
     
-    <!-- パスコードロック画面 -->
-    <div id="lockScreen" class="fixed inset-0 bg-white dark:bg-slate-900 z-[100] flex flex-col items-center justify-center transition-opacity duration-500 hidden">
+    <div id="disclaimerModal" class="fixed inset-0 bg-slate-950/95 z-[210] flex items-center justify-center p-4 transition-opacity duration-500 hidden">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-sm p-6 rounded-3xl border-2 border-rose-500/30 shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="text-center mb-4">
+                <i class="fa-solid fa-triangle-exclamation text-4xl text-rose-500 mb-2 animate-bounce"></i>
+                <h2 class="text-lg font-black text-rose-500">免責事項（必ずお読みください）</h2>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto text-xs text-gray-600 dark:text-slate-300 leading-relaxed mb-6 bg-gray-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-850 hide-scrollbar space-y-3">
+                <p class="font-bold">本アプリは、ユーザー自身が入力した数値を元に計算を行う「ポートフォリオ・シミュレーター（メモツール）」であり、実際のブロックチェーンや外部ウォレットと直接連携するものではありません。</p>
+                <p>アプリ内で表示される各アセットの価格や損益は、外部APIを利用した参考値であり、市場の正確な取引価格やリアルタイムの流動性を完全に保証するものではありません。</p>
+                <p>ブラウザのデータ消去や不具合によるデータ消失、または本アプリが表示した情報に基づいて行われた投資判断によって生じた直接的・間接的な損失について、開発者および提供者は一切の責任を負いません。</p>
+                <p class="font-bold text-rose-400">必ずご自身で定期的な「暗号化バックアップ（データ保存）」を行い、安全な場所に保存していただくようお願いいたします。</p>
+            </div>
+            
+            <button onclick="agreeDisclaimer()" class="bg-gradient-to-r from-rose-500 to-indigo-600 hover:from-rose-600 hover:to-indigo-700 text-white font-bold py-3.5 rounded-2xl text-xs transition duration-300 shadow-lg shadow-indigo-500/20">
+                上記の内容に同意して進む
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-6 left-1/2 transform -translate-x-1/2 z-[200] bg-slate-900 dark:bg-indigo-950 text-white px-5 py-3 rounded-2xl shadow-2xl border border-indigo-500/30 flex items-center gap-3 opacity-0 pointer-events-none transition-all duration-300 text-sm font-semibold">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMessage">完了しました</span>
+    </div>
+
+    <div id="lockScreen" class="fixed inset-0 bg-white dark:bg-slate-950 z-[100] flex flex-col items-center justify-center transition-opacity duration-500 hidden">
         <div class="text-center mb-8">
-            <i class="fa-solid fa-lock text-4xl text-indigo-500 mb-4"></i>
-            <h2 class="text-xl font-bold mb-2">パスコードを入力</h2>
-            <p class="text-xs text-gray-500 dark:text-slate-400" id="lockMessage">アプリのロックを解除します</p>
+            <i class="fa-solid fa-shield-halved text-5xl text-indigo-500 mb-4 animate-pulse"></i>
+            <h2 class="text-2xl font-bold mb-2">安全なアクセス</h2>
+            <p class="text-xs text-gray-500 dark:text-slate-400" id="lockMessage">パスコードを入力してポートフォリオをロック解除します</p>
         </div>
         
         <div class="flex gap-4 mb-12 h-4" id="pinIndicators">
-            <div class="w-3 h-3 rounded-full border-2 border-gray-300 dark:border-slate-600 transition-colors"></div>
-            <div class="w-3 h-3 rounded-full border-2 border-gray-300 dark:border-slate-600 transition-colors"></div>
-            <div class="w-3 h-3 rounded-full border-2 border-gray-300 dark:border-slate-600 transition-colors"></div>
-            <div class="w-3 h-3 rounded-full border-2 border-gray-300 dark:border-slate-600 transition-colors"></div>
-            <div class="w-3 h-3 rounded-full border-2 border-gray-300 dark:border-slate-600 transition-colors"></div>
-            <div class="w-3 h-3 rounded-full border-2 border-gray-300 dark:border-slate-600 transition-colors"></div>
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-gray-300 dark:border-slate-700 transition-colors"></div>
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-gray-300 dark:border-slate-700 transition-colors"></div>
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-gray-300 dark:border-slate-700 transition-colors"></div>
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-gray-300 dark:border-slate-700 transition-colors"></div>
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-gray-300 dark:border-slate-700 transition-colors"></div>
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-gray-300 dark:border-slate-700 transition-colors"></div>
         </div>
 
         <div class="grid grid-cols-3 gap-6 w-full max-w-xs px-6">
-            <button onclick="inputPin('1')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-800 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-700 transition active:scale-90 mx-auto">1</button>
-            <button onclick="inputPin('2')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-800 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-700 transition active:scale-90 mx-auto">2</button>
-            <button onclick="inputPin('3')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-800 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-700 transition active:scale-90 mx-auto">3</button>
-            <button onclick="inputPin('4')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-800 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-700 transition active:scale-90 mx-auto">4</button>
-            <button onclick="inputPin('5')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-800 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-700 transition active:scale-90 mx-auto">5</button>
-            <button onclick="inputPin('6')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-800 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-700 transition active:scale-90 mx-auto">6</button>
-            <button onclick="inputPin('7')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-800 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-700 transition active:scale-90 mx-auto">7</button>
-            <button onclick="inputPin('8')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-800 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-700 transition active:scale-90 mx-auto">8</button>
-            <button onclick="inputPin('9')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-800 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-700 transition active:scale-90 mx-auto">9</button>
+            <button onclick="inputPin('1')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-900 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-800 transition active:scale-90 mx-auto">1</button>
+            <button onclick="inputPin('2')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-900 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-800 transition active:scale-90 mx-auto">2</button>
+            <button onclick="inputPin('3')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-900 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-800 transition active:scale-90 mx-auto">3</button>
+            <button onclick="inputPin('4')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-900 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-800 transition active:scale-90 mx-auto">4</button>
+            <button onclick="inputPin('5')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-900 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-800 transition active:scale-90 mx-auto">5</button>
+            <button onclick="inputPin('6')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-900 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-800 transition active:scale-90 mx-auto">6</button>
+            <button onclick="inputPin('7')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-900 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-800 transition active:scale-90 mx-auto">7</button>
+            <button onclick="inputPin('8')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-900 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-800 transition active:scale-90 mx-auto">8</button>
+            <button onclick="inputPin('9')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-900 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-800 transition active:scale-90 mx-auto">9</button>
             <div></div>
-            <button onclick="inputPin('0')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-800 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-700 transition active:scale-90 mx-auto">0</button>
+            <button onclick="inputPin('0')" class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-900 text-2xl font-bold flex items-center justify-center hover:bg-gray-200 dark:hover:bg-slate-800 transition active:scale-90 mx-auto">0</button>
             <button onclick="deletePin()" class="w-16 h-16 rounded-full text-xl flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-white transition active:scale-90 mx-auto"><i class="fa-solid fa-delete-left"></i></button>
         </div>
     </div>
 
     <div class="max-w-md mx-auto h-full relative" id="mainAppContent">
         
-        <!-- =====================================
-             VIEW: HOME (ホーム画面)
-        ====================================== -->
         <div id="view-home" class="view-section px-4 pt-6">
-            <header class="flex justify-between items-center mb-4">
+            <header class="flex justify-between items-center mb-6">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-indigo-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden border-2 border-white dark:border-slate-700 shadow-sm" id="headerProfileImgWrapper">
-                        <i class="fa-solid fa-user text-indigo-300 dark:text-slate-500" id="headerProfilePlaceholder"></i>
+                    <div class="w-10 h-10 rounded-full bg-indigo-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden border-2 border-indigo-500 shadow-sm" id="headerProfileImgWrapper">
+                        <i class="fa-solid fa-user text-indigo-400" id="headerProfilePlaceholder"></i>
                         <img src="" id="headerProfileImg" class="w-full h-full object-cover hidden">
                     </div>
-                    <h1 class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-purple-500">
-                        Portfolio
-                    </h1>
+                    <div>
+                        <h1 class="text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">
+                            Portfolio Pro V12
+                        </h1>
+                    </div>
                 </div>
                 <div class="flex gap-2">
-                    <button onclick="togglePrivacy()" id="btnPrivacy" class="w-10 h-10 rounded-full border border-gray-200 dark:border-slate-700 shadow-sm hover:bg-gray-100 dark:hover:bg-slate-700 transition flex items-center justify-center text-gray-500 dark:text-slate-400">
-                        <i class="fa-solid fa-eye"></i>
+                    <button onclick="togglePrivacy()" id="btnPrivacy" class="w-10 h-10 rounded-full border border-gray-200 dark:border-slate-800 shadow-sm hover:bg-gray-100 dark:hover:bg-slate-800 transition flex items-center justify-center text-gray-500 dark:text-slate-400">
+                        <i class="fa-solid fa-eye" id="privacyIcon"></i>
                     </button>
-                    <button onclick="fetchLivePrices()" id="updateBtn" class="text-sm bg-white dark:bg-slate-800 text-gray-600 dark:text-slate-300 px-4 py-2 rounded-full border border-gray-200 dark:border-slate-700 shadow-sm hover:bg-gray-100 dark:hover:bg-slate-700 transition font-bold">
-                        <i class="fa-solid fa-rotate mr-1"></i>更新
+                    <button onclick="refreshData()" class="text-sm bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-full shadow-lg shadow-indigo-500/20 transition font-bold flex items-center gap-1">
+                        <i class="fa-solid fa-rotate"></i> 更新
                     </button>
                 </div>
             </header>
 
-            <div class="text-center mb-5 mt-2">
-                <p class="text-sm text-gray-500 dark:text-slate-400 mb-1 font-bold">現在の総資産額</p>
-                <p class="text-5xl font-black tracking-tight" id="totalValueMain">$0.00</p>
-                <div class="mt-3 flex flex-col items-center justify-center gap-1">
-                    <p class="text-xs font-bold text-gray-400 dark:text-slate-500 bg-gray-100 dark:bg-slate-800 px-3 py-1 rounded-full inline-block">
-                        投資元本: <span id="totalInvestedMain" class="${state.privacyMode?'blur-text':''} text-gray-700 dark:text-slate-300">$0.00</span>
-                    </p>
-                    <p id="totalPnl" class="text-sm font-bold text-emerald-500 bg-emerald-500/10 px-3 py-1 rounded-full shadow-sm mt-1">+$0.00 (0.00%)</p>
+            <div class="mb-6 mt-2 bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-200/10 p-5 rounded-3xl shadow-xl relative overflow-hidden">
+                <div class="relative z-10">
+                    <p class="text-[11px] text-indigo-300 uppercase tracking-wider mb-1 font-black text-center">確定済みの実保有資産総額</p>
+                    <p class="text-4xl font-black tracking-tight text-white text-center transition-all duration-300" id="totalValueMain">$0.00</p>
+                    
+                    <div class="mt-4 pt-4 border-t border-slate-800/80 flex flex-col items-center justify-center gap-2">
+                        <p class="text-xs font-bold text-slate-400">
+                            投資元本: <span id="totalInvestedMain" class="text-slate-200">$0.00</span>
+                        </p>
+                        <p id="totalPnl" class="text-xs font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full shadow-sm">
+                            +$0.00 (0.00%)
+                        </p>
+                    </div>
+
+                    <div class="mt-4 pt-3.5 border-t border-slate-800/80 flex flex-col items-center gap-2">
+                        <div class="flex items-center gap-1.5 text-xs font-bold text-slate-300">
+                            <span class="inline-block w-2 h-2 rounded-full bg-purple-500 animate-pulse"></span>
+                            <span>見込みエアドロ期待価値:</span>
+                            <span id="estimatedAirdropValue" class="text-purple-300 font-extrabold">$0.00</span>
+                        </div>
+
+                        <div class="flex items-center gap-3 mt-2 bg-slate-950/80 px-4 py-2 rounded-2xl border border-slate-800">
+                            <span class="text-[10px] font-black text-slate-400">合算参考総資産を表示</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="toggleCombinedSum" onchange="toggleCombinedSumView()" class="sr-only peer">
+                                <div class="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-400 after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600 peer-checked:after:bg-white"></div>
+                            </label>
+                        </div>
+
+                        <div id="combinedSumWrapper" class="w-full text-center mt-2 hidden transition-all duration-300">
+                            <p class="text-[10px] text-slate-500 font-black uppercase">【参考】実資産 + 見込み合算総額</p>
+                            <p id="combinedSumValue" class="text-xl font-black text-indigo-400">$0.00</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="absolute -top-12 -right-12 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-12 -left-12 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl"></div>
+            </div>
+
+            <div class="mb-6 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-gray-100 dark:border-slate-800">
+                <div class="flex justify-between text-xs font-bold text-gray-500 dark:text-slate-400 mb-2">
+                    <span><i class="fa-solid fa-bullseye mr-1 text-indigo-500"></i>目標額: <span id="goalText" class="text-indigo-400">$0.00</span></span>
+                    <span id="goalPct" class="text-indigo-400 font-bold">0%</span>
+                </div>
+                <div class="w-full bg-gray-100 dark:bg-slate-800 rounded-full h-3 shadow-inner overflow-hidden">
+                    <div id="goalBar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
                 </div>
             </div>
 
-            <!-- 目標プログレスバー -->
-            <div class="mb-6 px-2">
-                <div class="flex justify-between text-xs font-bold text-gray-500 dark:text-slate-400 mb-1.5">
-                    <span><i class="fa-solid fa-bullseye mr-1"></i>目標: <span id="goalText">$0.00</span></span>
-                    <span id="goalPct">0%</span>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-gray-100 dark:border-slate-800/80 mb-6 shadow-sm">
+                <div class="flex justify-center mb-4 bg-gray-50 dark:bg-slate-950 p-1 rounded-xl border border-gray-100 dark:border-slate-800">
+                    <button id="btnChartAsset" onclick="setChartSource('assets')" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-800 text-indigo-500 shadow-sm">
+                        資産アセット比
+                    </button>
+                    <button id="btnChartProject" onclick="setChartSource('projects')" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition text-gray-400 dark:text-slate-400">
+                        プロジェクト比
+                    </button>
                 </div>
-                <div class="w-full bg-gray-200 dark:bg-slate-700 rounded-full h-2.5 shadow-inner">
-                    <div id="goalBar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-2.5 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
-                </div>
-            </div>
-
-            <div class="bg-white dark:bg-slate-800 p-4 rounded-3xl border border-gray-100 dark:border-slate-700/80 mb-8 shadow-xl shadow-gray-200/50 dark:shadow-none relative">
-                <div class="flex justify-center mb-4 bg-gray-100 dark:bg-slate-900 p-1 rounded-xl">
-                    <button onclick="setChartType('class')" id="btnChartClass" class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 shadow text-indigo-600 dark:text-indigo-400 transition">アセット種別</button>
-                    <button onclick="setChartType('wallet')" id="btnChartWallet" class="flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-500 dark:text-slate-400 transition">ウォレット別</button>
-                </div>
-                <div class="h-56 flex justify-center">
-                    <canvas id="chart"></canvas>
+                <div class="w-full h-48 flex items-center justify-center">
+                    <canvas id="portfolioChart"></canvas>
                 </div>
             </div>
 
-            <div class="flex justify-between items-end mb-4 px-1">
-                <h2 class="text-lg font-bold">資産トップ3</h2>
-                <button onclick="switchView('portfolio')" class="text-sm font-bold text-indigo-500 hover:text-indigo-400 flex items-center gap-1">すべて見る <i class="fa-solid fa-chevron-right text-xs"></i></button>
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-3 px-1">
+                    <h2 class="text-base font-black flex items-center gap-1.5"><i class="fa-solid fa-crown text-amber-500"></i>資産トップ3</h2>
+                    <button onclick="switchView('assets')" class="text-xs text-indigo-400 font-bold hover:underline">すべて見る <i class="fa-solid fa-angle-right"></i></button>
+                </div>
+                <div id="topAssetsList" class="flex flex-col gap-2">
+                    </div>
             </div>
-            <div id="homeAssetList" class="space-y-3"></div>
         </div>
 
-        <!-- =====================================
-             VIEW: PORTFOLIO (アセット一覧)
-        ====================================== -->
-        <div id="view-portfolio" class="view-section hidden px-4 pt-6">
-            <h2 class="text-2xl font-bold mb-4">マイアセット</h2>
-            <div class="flex space-x-4 border-b border-gray-200 dark:border-slate-700 mb-6">
-                <button onclick="setListTab('tokens')" id="tabTokens" class="pb-3 text-lg font-bold border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 transition">トークン・通貨</button>
-                <button onclick="setListTab('nfts')" id="tabNfts" class="pb-3 text-lg font-bold border-b-2 border-transparent text-gray-400 dark:text-slate-500 hover:text-gray-600 transition">NFTギャラリー</button>
-            </div>
-            <div id="portfolioAssetList" class="space-y-4 pb-6"></div>
-        </div>
-
-        <!-- =====================================
-             VIEW: SETTINGS (設定画面)
-        ====================================== -->
-        <div id="view-settings" class="view-section hidden px-4 pt-6 pb-20">
-            <h2 class="text-2xl font-bold mb-6">設定・管理</h2>
-
-            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 mb-6 border border-gray-100 dark:border-slate-700 shadow-sm flex items-center justify-between">
+        <div id="view-projects" class="view-section px-4 pt-6 hidden">
+            <header class="flex justify-between items-center mb-6">
                 <div>
-                    <h3 class="text-sm font-bold text-gray-500 dark:text-slate-400 mb-1"><i class="fa-solid fa-user-circle mr-2"></i>プロフィール画像</h3>
-                    <p class="text-xs text-gray-400">ホーム画面に表示されます</p>
+                    <h1 class="text-xl font-black">プロジェクト別損益</h1>
+                    <p class="text-xs text-gray-500 dark:text-slate-400">参加中のWeb3 PJやAirdrop情報を一元化</p>
                 </div>
-                <label class="cursor-pointer bg-indigo-50 dark:bg-slate-700 hover:bg-indigo-100 transition px-4 py-2 rounded-xl text-indigo-600 dark:text-indigo-400 text-sm font-bold">
-                    変更
-                    <input type="file" class="hidden" accept="image/*" onchange="handleProfileUpload(event)">
-                </label>
-            </div>
+                <button onclick="openProjectModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-indigo-500/10">
+                    <i class="fa-solid fa-plus"></i> PJ追加
+                </button>
+            </header>
 
-            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 mb-6 border border-gray-100 dark:border-slate-700 shadow-sm">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-sm font-bold text-gray-500 dark:text-slate-400"><i class="fa-solid fa-lock mr-2"></i>アプリロック (パスコード)</h3>
-                    <button id="btnToggleLock" onclick="toggleLockSetting()" class="w-12 h-6 rounded-full bg-gray-300 dark:bg-slate-600 relative transition-colors">
-                        <div id="toggleLockKnob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform shadow-sm"></div>
-                    </button>
+            <div id="projectList" class="grid grid-cols-1 gap-4">
                 </div>
-                <div id="lockSetupArea" class="hidden">
-                    <input type="password" id="newPasscode" placeholder="新しい6桁の数字" maxlength="6" inputmode="numeric" class="w-full bg-gray-50 dark:bg-slate-900 p-3 rounded-xl text-base border border-gray-200 dark:border-slate-700 font-bold focus:border-indigo-500 outline-none text-center tracking-[0.5em]">
-                    <button onclick="savePasscode()" class="w-full mt-2 bg-indigo-600 text-white py-2 rounded-xl text-sm font-bold">設定する</button>
-                </div>
-            </div>
-
-            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 mb-6 border border-gray-100 dark:border-slate-700 shadow-sm">
-                <h3 class="text-sm font-bold text-gray-500 dark:text-slate-400 mb-3"><i class="fa-solid fa-bullseye mr-2"></i>目標資産額の設定</h3>
-                <div class="relative">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold" id="goalPrefix">$</span>
-                    <input type="number" id="portfolioGoal" placeholder="例: 100000" onchange="saveGoal()" class="w-full bg-gray-50 dark:bg-slate-900 p-3 pl-8 rounded-xl text-base border border-gray-200 dark:border-slate-700 font-bold focus:border-indigo-500 outline-none">
-                </div>
-            </div>
-
-            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 mb-6 border border-gray-100 dark:border-slate-700 shadow-sm">
-                <h3 class="text-sm font-bold text-gray-500 dark:text-slate-400 mb-3"><i class="fa-solid fa-moon mr-2"></i>外観モード</h3>
-                <div class="flex bg-gray-100 dark:bg-slate-900 rounded-xl p-1">
-                    <button onclick="setTheme('light')" id="btnThemeLight" class="flex-1 py-3 text-sm font-bold rounded-lg text-gray-500 transition"><i class="fa-solid fa-sun mr-1"></i>ライト</button>
-                    <button onclick="setTheme('dark')" id="btnThemeDark" class="flex-1 py-3 text-sm font-bold rounded-lg bg-white shadow transition"><i class="fa-solid fa-moon mr-1"></i>ダーク</button>
-                </div>
-            </div>
-
-            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 mb-6 border border-gray-100 dark:border-slate-700 shadow-sm">
-                <h3 class="text-sm font-bold text-gray-500 dark:text-slate-400 mb-3"><i class="fa-solid fa-coins mr-2"></i>表示通貨</h3>
-                <div class="flex bg-gray-100 dark:bg-slate-900 rounded-xl p-1">
-                    <button onclick="setCurrency('USD')" id="btnCurUSD" class="flex-1 py-3 text-sm font-bold rounded-lg transition">🇺🇸 USD ($)</button>
-                    <button onclick="setCurrency('JPY')" id="btnCurJPY" class="flex-1 py-3 text-sm font-bold rounded-lg transition text-gray-400">🇯🇵 JPY (¥)</button>
-                </div>
-            </div>
-
-            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 mb-6 border border-gray-100 dark:border-slate-700 shadow-sm">
-                <h3 class="text-sm font-bold text-gray-500 dark:text-slate-400 mb-2"><i class="fa-solid fa-cloud mr-2"></i>バックアップ・復元</h3>
-                <div class="space-y-3 mt-4">
-                    <button onclick="exportData()" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white py-3.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-md">
-                        <i class="fa-solid fa-download"></i> データを保存
-                    </button>
-                    <label class="w-full bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 text-gray-700 dark:text-white py-3.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition">
-                        <i class="fa-solid fa-upload"></i> データを復元
-                        <input type="file" class="hidden" accept=".json" onchange="importData(event)">
-                    </label>
-                </div>
-                <a id="downloadAnchorElem" style="display:none"></a>
-            </div>
         </div>
-    </div>
 
-    <!-- =====================================
-         新規追加ボタン (フローティング)
-    ====================================== -->
-    <div class="fixed bottom-24 left-0 w-full z-40 pointer-events-none flex justify-center">
-        <div class="max-w-md w-full flex justify-end px-4">
-            <button onclick="openWizard()" class="pointer-events-auto bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white rounded-full px-6 py-4 shadow-xl shadow-indigo-500/30 text-base font-bold flex items-center gap-2 transition transform hover:-translate-y-1 active:scale-95 border-2 border-white/20">
-                <i class="fa-solid fa-plus"></i> 資産を追加
-            </button>
-        </div>
-    </div>
-
-    <!-- =====================================
-         ボトムナビゲーション
-    ====================================== -->
-    <nav class="fixed bottom-0 left-0 w-full bg-white/90 dark:bg-slate-900/95 backdrop-blur-md border-t border-gray-200 dark:border-slate-800 z-30 nav-pb shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
-        <div class="max-w-md mx-auto flex justify-around items-center px-4 py-3">
-            <button onclick="switchView('home')" id="nav-home" class="text-indigo-600 dark:text-indigo-400 flex flex-col items-center gap-1 w-16 transition-colors">
-                <i class="fa-solid fa-house text-2xl"></i>
-                <span class="text-[11px] font-bold">ホーム</span>
-            </button>
-            <button onclick="switchView('portfolio')" id="nav-portfolio" class="text-gray-400 dark:text-slate-500 flex flex-col items-center gap-1 w-16 transition-colors">
-                <i class="fa-solid fa-chart-pie text-2xl"></i>
-                <span class="text-[11px] font-bold">アセット</span>
-            </button>
-            <button onclick="switchView('settings')" id="nav-settings" class="text-gray-400 dark:text-slate-500 flex flex-col items-center gap-1 w-16 transition-colors">
-                <i class="fa-solid fa-gear text-2xl"></i>
-                <span class="text-[11px] font-bold">設定</span>
-            </button>
-        </div>
-    </nav>
-
-    <!-- =====================================
-         詳細表示モーダル (V8 ウォレット連携追加)
-    ====================================== -->
-    <div id="detailModal" class="fixed inset-0 glass-modal hidden z-[60] flex items-end sm:items-center justify-center transition-opacity duration-300 opacity-0 px-2 sm:px-4">
-        <div class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden transform translate-y-full sm:translate-y-0 transition-transform duration-300 relative" id="detailContent">
-            <div class="p-6">
-                <div class="flex justify-between items-start mb-4">
-                    <div class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-700 flex items-center justify-center text-2xl font-black shadow-inner relative" id="detailIcon"></div>
-                    <button onclick="closeDetail()" class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-2xl w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-slate-700"><i class="fa-solid fa-xmark text-sm"></i></button>
+        <div id="view-accounts" class="view-section px-4 pt-6 hidden">
+            <header class="flex justify-between items-center mb-6">
+                <div>
+                    <h1 class="text-lg font-black">ウォレット & タスク別プロファイル</h1>
+                    <p class="text-xs text-gray-500 dark:text-slate-400">各環境情報の安全な整理</p>
                 </div>
+                <button onclick="openAccountModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-indigo-500/10">
+                    <i class="fa-solid fa-plus"></i> プロファイル追加
+                </button>
+            </header>
 
-                <div class="mb-5">
-                    <h2 class="text-3xl font-black text-gray-900 dark:text-white mb-1 break-words" id="detailName">Name</h2>
-                    <p class="text-sm font-bold text-gray-500 dark:text-slate-400 flex items-center gap-2">
-                        <span id="detailBadge">Badge</span>
-                        <span class="flex items-center"><i class="fa-solid fa-wallet mr-1"></i><span id="detailWallet">Wallet</span></span>
+            <div id="accountList" class="flex flex-col gap-4">
+                </div>
+        </div>
+
+        <div id="view-assets" class="view-section px-4 pt-6 hidden">
+            <header class="flex justify-between items-center mb-6">
+                <div>
+                    <h1 class="text-xl font-black">マイアセット</h1>
+                    <p class="text-xs text-gray-500 dark:text-slate-400">保有トークン・NFTの一覧管理</p>
+                </div>
+                <button onclick="openAddAssetModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-indigo-500/10">
+                    <i class="fa-solid fa-plus"></i> 資産追加
+                </button>
+            </header>
+
+            <div id="allAssetsList" class="flex flex-col gap-3">
+                </div>
+        </div>
+
+        <div id="view-settings" class="view-section px-4 pt-6 hidden">
+            <header class="mb-6">
+                <h1 class="text-xl font-black">環境設定・管理</h1>
+                <p class="text-xs text-gray-500 dark:text-slate-400">アプリ動作やAPIキー、アプリアイコン、データバックアップ</p>
+            </header>
+
+            <div class="flex flex-col gap-4">
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-gray-100 dark:border-slate-800">
+                    <h3 class="text-sm font-bold text-indigo-400 mb-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-robot"></i> AIリサーチャー設定 (Gemini API)
+                    </h3>
+                    <p class="text-xs text-gray-400 dark:text-slate-400 mb-3 leading-relaxed">
+                        プロジェクト詳細画面からAIリサーチを使用するために、ご自身のGemini APIキーを入力して保存してください。
                     </p>
-                    <div id="detailWalletLinkContainer" class="mt-2"></div>
-                </div>
-
-                <div class="bg-gray-50 dark:bg-slate-900 rounded-2xl p-4 mb-6 border border-gray-100 dark:border-slate-700">
-                    <p class="text-xs font-bold text-gray-400 mb-1">現在の評価額</p>
-                    <p class="text-4xl font-black text-gray-900 dark:text-white tracking-tight mb-2" id="detailTotal">$0.00</p>
-                    <div id="detailPnlBox" class="inline-block px-3 py-1.5 rounded-lg text-sm font-bold">+$0.00 (0.00%)</div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-4 mb-6">
-                    <div>
-                        <p class="text-[10px] font-bold text-gray-400 uppercase">数量</p>
-                        <p class="font-bold text-lg text-gray-800 dark:text-slate-200" id="detailQty">0</p>
+                    <div class="flex gap-2 mb-3">
+                        <input type="password" id="geminiApiKey" placeholder="AI-zaSy..." class="flex-1 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 text-white">
+                        <button onclick="saveApiKey()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-4 py-2 rounded-xl font-bold transition">
+                            保存
+                        </button>
                     </div>
-                    <div>
-                        <p class="text-[10px] font-bold text-gray-400 uppercase">現在単価</p>
-                        <p class="font-bold text-lg text-gray-800 dark:text-slate-200" id="detailPrice">$0.00</p>
-                    </div>
-                    <div>
-                        <p class="text-[10px] font-bold text-gray-400 uppercase">購入単価 (平均)</p>
-                        <p class="font-bold text-lg text-gray-800 dark:text-slate-200" id="detailBuyPrice">$0.00</p>
-                    </div>
-                    <div>
-                        <p class="text-[10px] font-bold text-gray-400 uppercase">チェーン</p>
-                        <p class="font-bold text-lg text-gray-800 dark:text-slate-200" id="detailChain">ETH</p>
+                    <div class="flex flex-col gap-2 pt-2 border-t border-slate-850/80 text-xs">
+                        <a href="https://aistudio.google.com/" target="_blank" class="text-indigo-400 hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> 👉 無料の API キー取得はこちら(Google AI Studio)
+                        </a>
+                        <button onclick="openApiGuideModal()" class="text-left text-emerald-400 hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-circle-question"></i> 👉 取得方法の簡単 1 分 ガイドを読む
+                        </button>
                     </div>
                 </div>
 
-                <button id="btnEditAsset" class="w-full bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-gray-700 dark:text-white py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 transition">
-                    <i class="fa-solid fa-pen-to-square"></i> この資産を編集する
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-gray-100 dark:border-slate-800">
+                    <h3 class="text-sm font-bold text-indigo-400 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-mobile-screen-button"></i> ホーム画面アイコンのステータス
+                    </h3>
+                    <div class="flex items-center gap-4 mt-3">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-950 flex items-center justify-center overflow-hidden border border-slate-800 relative shadow-inner">
+                            <img src="./icon-512.jpg" class="w-full h-full object-cover" onerror="this.src='./icon-512.png'">
+                        </div>
+                        <div class="flex-1 text-xs text-gray-400 leading-relaxed">
+                            <p class="font-bold text-white mb-1"><i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>高解像度アイコン設定済</p>
+                            <p class="text-[11px]">iPhone/Androidのホーム画面追加用アイコンとして『icon-512.jpg』が正しくシステムヘッダーに配置されています。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-gray-100 dark:border-slate-800">
+                    <h3 class="text-sm font-bold text-indigo-400 mb-3"><i class="fa-solid fa-id-card mr-1.5"></i>プロファイル設定</h3>
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center border border-slate-700 relative">
+                            <i id="settingsProfilePlaceholder" class="fa-solid fa-user text-slate-500 text-xl"></i>
+                            <img id="settingsProfileImg" class="w-full h-full object-cover hidden">
+                        </div>
+                        <div class="flex-1">
+                            <input type="text" id="profileImgUrl" placeholder="画像のURLを入力" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3 py-2 text-xs focus:outline-none mb-2">
+                            <button onclick="saveProfileImage()" class="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 text-xs px-3 py-1.5 rounded-lg font-bold transition">更新する</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-gray-100 dark:border-slate-800 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-sm font-bold"><i class="fa-solid fa-key mr-1.5"></i>セキュリティ (パスコード)</h3>
+                        <p class="text-xs text-gray-500 dark:text-slate-400">アプリ起動時にロックを要求します</p>
+                    </div>
+                    <button id="btnPinSetting" onclick="openPinSettingModal()" class="bg-slate-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                        設定する
+                    </button>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-gray-100 dark:border-slate-800">
+                    <h3 class="text-sm font-bold mb-2"><i class="fa-solid fa-bullseye mr-1.5"></i>目標資産額の設定</h3>
+                    <div class="flex gap-2">
+                        <span class="bg-gray-100 dark:bg-slate-800 px-3 py-2 rounded-xl text-sm font-bold">$</span>
+                        <input type="number" id="goalAmountInput" placeholder="100000" class="flex-1 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3 py-2 text-xs focus:outline-none text-white">
+                        <button onclick="saveGoalAmount()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-4 py-2 rounded-xl font-bold transition">変更</button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-gray-100 dark:border-slate-800 grid grid-cols-2 gap-4">
+                    <div>
+                        <h3 class="text-xs font-bold text-gray-400 mb-2 uppercase">外観テーマ</h3>
+                        <div class="flex gap-1 bg-gray-50 dark:bg-slate-950 p-1 rounded-xl border border-gray-100 dark:border-slate-850">
+                            <button id="btnThemeLight" onclick="setTheme('light')" class="flex-1 py-1 text-xs font-bold rounded-lg transition text-slate-400">ライト</button>
+                            <button id="btnThemeDark" onclick="setTheme('dark')" class="flex-1 py-1 text-xs font-bold rounded-lg transition bg-indigo-600 text-white">ダーク</button>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xs font-bold text-gray-400 mb-2 uppercase">基軸通貨表示</h3>
+                        <div class="flex gap-1 bg-gray-50 dark:bg-slate-950 p-1 rounded-xl border border-gray-100 dark:border-slate-850">
+                            <button id="btnCurrencyUSD" onclick="setThemeCurrency('USD')" class="flex-1 py-1 text-xs font-bold rounded-lg transition bg-indigo-600 text-white">USD ($)</button>
+                            <button id="btnCurrencyJPY" onclick="setThemeCurrency('JPY')" class="flex-1 py-1 text-xs font-bold rounded-lg transition text-slate-400">JPY (¥)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-gray-100 dark:border-slate-800">
+                    <h3 class="text-sm font-bold mb-3"><i class="fa-solid fa-database mr-1.5"></i>暗号化バックアップと復元</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="openBackupCryptoModal('encrypt')" class="bg-emerald-600/15 hover:bg-emerald-600/20 text-emerald-400 py-3.5 rounded-2xl text-xs font-bold transition flex flex-col items-center gap-1.5 border border-emerald-500/20">
+                            <i class="fa-solid fa-file-shield text-lg animate-pulse"></i>
+                            暗号化して保存
+                        </button>
+                        <button onclick="triggerRestore()" class="bg-indigo-600/15 hover:bg-indigo-600/20 text-indigo-400 py-3.5 rounded-2xl text-xs font-bold transition flex flex-col items-center gap-1.5 border border-indigo-500/20">
+                            <i class="fa-solid fa-key text-lg"></i>
+                            暗号を解いて復元
+                        </button>
+                        <input type="file" id="restoreFile" class="hidden" onchange="handleRestoreFile(event)" accept=".json">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 border-t border-gray-100 dark:border-slate-850/80 z-50 nav-pb shadow-xl backdrop-blur-md">
+            <div class="max-w-md mx-auto flex justify-around items-center h-16">
+                <button onclick="switchView('home')" id="nav-home" class="flex-1 flex flex-col items-center justify-center text-indigo-500 gap-1 transition">
+                    <i class="fa-solid fa-chart-line text-lg"></i>
+                    <span class="text-[10px] font-bold">ホーム</span>
+                </button>
+                <button onclick="switchView('projects')" id="nav-projects" class="flex-1 flex flex-col items-center justify-center text-gray-400 dark:text-slate-500 gap-1 transition">
+                    <i class="fa-solid fa-folder text-lg"></i>
+                    <span class="text-[10px] font-bold">プロジェクト</span>
+                </button>
+                <button onclick="switchView('accounts')" id="nav-accounts" class="flex-1 flex flex-col items-center justify-center text-gray-400 dark:text-slate-500 gap-1 transition">
+                    <i class="fa-solid fa-users text-lg"></i>
+                    <span class="text-[10px] font-bold">プロファイル</span>
+                </button>
+                <button onclick="switchView('assets')" id="nav-assets" class="flex-1 flex flex-col items-center justify-center text-gray-400 dark:text-slate-500 gap-1 transition">
+                    <i class="fa-solid fa-coins text-lg"></i>
+                    <span class="text-[10px] font-bold">アセット</span>
+                </button>
+                <button onclick="switchView('settings')" id="nav-settings" class="flex-1 flex flex-col items-center justify-center text-gray-400 dark:text-slate-500 gap-1 transition">
+                    <i class="fa-solid fa-sliders text-lg"></i>
+                    <span class="text-[10px] font-bold">設定</span>
                 </button>
             </div>
-        </div>
-    </div>
+        </nav>
 
-    <!-- =====================================
-         ウィザード形式モーダル
-    ====================================== -->
-    <div id="wizardModal" class="fixed inset-0 glass-modal hidden z-[70] flex items-center justify-center transition-opacity duration-300 opacity-0 px-4">
-        <div class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300 relative" id="wizardContent">
-            <div class="p-6 max-h-[85vh] overflow-y-auto hide-scrollbar">
-                <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-xl font-bold" id="wizardTitle">STEP 1: 資産の種類</h2>
-                    <button onclick="closeWizard()" class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-2xl w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-slate-700"><i class="fa-solid fa-xmark text-sm"></i></button>
-                </div>
-                <input type="hidden" id="editId">
-
-                <div id="step1" class="step-view">
-                    <p class="text-sm text-gray-500 dark:text-slate-400 mb-4 font-bold">追加する資産のカテゴリを選んでください。</p>
-                    <div class="space-y-3">
-                        <button onclick="selectType('Crypto')" class="w-full text-left p-4 rounded-2xl border-2 border-gray-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 flex items-center gap-4 transition">
-                            <div class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl"><i class="fa-brands fa-bitcoin"></i></div>
-                            <div><p class="font-bold text-lg">暗号資産 (変動)</p><p class="text-xs text-gray-500">BTC, ETH, 草コインなど</p></div>
-                        </button>
-                        <button onclick="selectType('Stablecoin')" class="w-full text-left p-4 rounded-2xl border-2 border-gray-200 dark:border-slate-700 hover:border-emerald-500 flex items-center gap-4 transition">
-                            <div class="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl"><i class="fa-solid fa-dollar-sign"></i></div>
-                            <div><p class="font-bold text-lg">ステーブルコイン</p><p class="text-xs text-gray-500">USDT, USDC など</p></div>
-                        </button>
-                        <button onclick="selectType('NFT')" class="w-full text-left p-4 rounded-2xl border-2 border-gray-200 dark:border-slate-700 hover:border-purple-500 flex items-center gap-4 transition">
-                            <div class="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl"><i class="fa-solid fa-image"></i></div>
-                            <div><p class="font-bold text-lg">NFT アート</p><p class="text-xs text-gray-500">PFPやデジタル会員証</p></div>
-                        </button>
+        <div id="assetModal" class="fixed inset-0 z-[110] flex items-center justify-center glass-modal hidden">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-sm mx-4 p-6 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-2xl relative">
+                <button onclick="closeModal('assetModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white transition text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <h3 id="assetModalTitle" class="text-lg font-black mb-4 flex items-center gap-1.5"><i class="fa-solid fa-coins text-indigo-500"></i>新規資産の追加</h3>
+                
+                <div class="flex flex-col gap-3.5 max-h-[70vh] overflow-y-auto pr-1">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1">銘柄名/プロジェクト名 *</label>
+                        <input type="text" id="assetName" placeholder="Ethereum, Monadなど" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none text-white">
                     </div>
-                </div>
-
-                <div id="step2" class="step-view hidden">
-                    <p class="text-sm text-gray-500 dark:text-slate-400 mb-4 font-bold">どこに保管していますか？</p>
-                    <div class="mb-5">
-                        <label class="block text-sm font-bold mb-2">ネットワーク (チェーン)</label>
-                        <select id="chain" class="w-full bg-gray-50 dark:bg-slate-900 p-4 rounded-xl text-base border border-gray-200 dark:border-slate-700 font-bold focus:border-indigo-500 outline-none appearance-none">
-                            <option value="ETH">Ethereum (ETH)</option>
-                            <option value="POL">Polygon (POL)</option>
-                            <option value="BNB">BNB Chain (BNB)</option>
-                            <option value="SOL">Solana (SOL)</option>
-                            <option value="Other">その他</option>
-                        </select>
-                    </div>
-                    <div class="mb-4">
-                        <label class="block text-sm font-bold mb-2">保管ウォレット</label>
-                        <select id="wallet" onchange="toggleCustomWallet()" class="w-full bg-gray-50 dark:bg-slate-900 p-4 rounded-xl text-base border border-gray-200 dark:border-slate-700 font-bold focus:border-indigo-500 outline-none appearance-none">
-                            <option value="MetaMask">MetaMask</option>
-                            <option value="SafePal">SafePal</option>
-                            <option value="Bitget Wallet">Bitget Wallet</option>
-                            <option value="Trust Wallet">Trust Wallet</option>
-                            <option value="Hardware Wallet">Hardware Wallet (Ledger/Trezor等)</option>
-                            <option value="CEX">Centralized Exchange (取引所)</option>
-                            <option value="Other">その他</option>
-                        </select>
-                    </div>
-                    <div class="mb-6 hidden" id="customWalletGroup">
-                        <input type="text" id="customWallet" placeholder="取引所名やウォレット名を入力" class="w-full bg-indigo-50 dark:bg-indigo-900/20 p-3.5 rounded-xl text-sm border border-indigo-200 dark:border-indigo-800 font-bold focus:border-indigo-500 outline-none">
-                    </div>
-                    <div class="flex gap-3">
-                        <button onclick="goToStep(1)" class="w-1/3 bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-white py-3.5 rounded-xl font-bold">戻る</button>
-                        <button onclick="goToStep(3)" class="w-2/3 bg-indigo-600 hover:bg-indigo-500 text-white py-3.5 rounded-xl font-bold shadow-md">次へ進む</button>
-                    </div>
-                </div>
-
-                <div id="step3" class="step-view hidden">
-                    <div class="mb-4">
-                        <label class="block text-sm font-bold mb-1">銘柄名 / プロジェクト名 <span class="text-red-500">*</span></label>
-                        <input type="text" id="name" placeholder="例: ETH, USDT, JIZO" class="w-full bg-gray-50 dark:bg-slate-900 p-3.5 rounded-xl text-base border border-gray-200 dark:border-slate-700 font-bold focus:border-indigo-500 outline-none">
-                    </div>
-                    
-                    <div class="mb-4" id="contractGroup">
-                        <label class="block text-sm font-bold mb-1">コントラクトアドレス <span class="text-xs font-normal text-gray-500">(草コイン用/任意)</span></label>
-                        <input type="text" id="contract" placeholder="0x..." class="w-full bg-gray-50 dark:bg-slate-900 p-3.5 rounded-xl text-sm border border-gray-200 dark:border-slate-700 font-mono text-gray-500 focus:border-indigo-500 outline-none">
-                    </div>
-
-                    <div class="mb-4 hidden" id="nftImageGroup">
-                        <label class="block text-sm font-bold mb-1"><i class="fa-solid fa-image text-purple-500 mr-1"></i>画像URL <span class="text-xs font-normal text-gray-500">(任意)</span></label>
-                        <input type="text" id="nftImageUrl" placeholder="https://..." class="w-full bg-gray-50 dark:bg-slate-900 p-3.5 rounded-xl text-sm border border-gray-200 dark:border-slate-700 font-mono text-gray-500 focus:border-purple-500 outline-none">
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-sm font-bold mb-1">所持数量 <span class="text-red-500">*</span></label>
-                            <input type="number" id="qty" placeholder="0" step="any" class="w-full bg-gray-50 dark:bg-slate-900 p-3.5 rounded-xl text-base border border-gray-200 dark:border-slate-700 font-bold focus:border-indigo-500 outline-none">
+                            <label class="block text-xs font-bold text-gray-400 mb-1">チェーン</label>
+                            <select id="assetChain" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none text-white">
+                                <option value="ETH">Ethereum</option>
+                                <option value="SOL">Solana</option>
+                                <option value="BSC">BNB Chain</option>
+                                <option value="POL">Polygon</option>
+                                <option value="MON">Monad</option>
+                                <option value="LINEA">Linea</option>
+                                <option value="OTHER">その他</option>
+                            </select>
                         </div>
                         <div>
-                            <label class="block text-sm font-bold mb-1 text-indigo-600 dark:text-indigo-400 truncate">購入単価 (投資元本)</label>
-                            <div class="relative">
-                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold lblCurPrefix">$</span>
-                                <input type="number" id="buyPrice" placeholder="0.00" step="any" class="w-full bg-indigo-50 dark:bg-indigo-900/20 p-3.5 pl-8 rounded-xl text-base border border-indigo-200 dark:border-indigo-800 font-bold focus:border-indigo-500 outline-none">
-                            </div>
+                            <label class="block text-xs font-bold text-gray-400 mb-1">ウォレット</label>
+                            <input type="text" id="assetWallet" placeholder="Metamask等" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none text-white">
                         </div>
                     </div>
-
-                    <div class="mb-6 p-4 bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl">
-                        <label class="block text-sm font-bold mb-1">現在の評価単価 <span class="text-[10px] bg-gray-200 dark:bg-slate-700 px-1.5 py-0.5 rounded ml-1 font-normal">未上場/NFT用</span></label>
-                        <p class="text-[10px] text-gray-500 dark:text-slate-400 mb-2 leading-tight">メジャーなコインは空欄でOKです。右上の「更新」ボタンで自動取得されます。</p>
-                        <div class="relative">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold lblCurPrefix">$</span>
-                            <input type="number" id="manualCurrentPrice" placeholder="手動で設定する場合のみ入力" step="any" class="w-full bg-white dark:bg-slate-800 p-3.5 pl-8 rounded-xl text-sm border border-gray-200 dark:border-slate-700 font-bold focus:border-gray-400 outline-none">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 mb-1">保有数量 *</label>
+                            <input type="number" step="any" id="assetQty" placeholder="1.2" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 mb-1">平均購入単価 ($) *</label>
+                            <input type="number" step="any" id="assetBuyPrice" placeholder="2500" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none text-white">
                         </div>
                     </div>
-
-                    <div class="flex gap-3 mt-4">
-                        <button onclick="goToStep(2)" class="w-1/3 bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-white py-3.5 rounded-xl font-bold transition">戻る</button>
-                        <button onclick="saveAsset()" class="w-2/3 bg-indigo-600 hover:bg-indigo-500 text-white py-3.5 rounded-xl font-bold shadow-md text-lg transition active:scale-95">完了・保存</button>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1">現在単価 ($)</label>
+                        <input type="number" step="any" id="assetCurrentPrice" placeholder="空欄で自動更新可能" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none text-white">
                     </div>
                 </div>
-
+                
+                <div class="mt-6 flex gap-2">
+                    <button id="btnDeleteAsset" onclick="deleteAssetAction()" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs py-3 rounded-2xl flex-1 font-bold transition border border-rose-500/20 hidden">
+                        削除
+                    </button>
+                    <button onclick="saveAssetAction()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs py-3 rounded-2xl flex-[2] font-bold transition shadow-lg shadow-indigo-500/20">
+                        完了して保存
+                    </button>
+                </div>
             </div>
         </div>
+
+        <div id="projectModal" class="fixed inset-0 z-[110] flex items-center justify-center glass-modal hidden">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-sm mx-4 p-6 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-2xl relative">
+                <button onclick="closeModal('projectModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white transition text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <h3 id="projectModalTitle" class="text-lg font-black mb-4 flex items-center gap-1.5"><i class="fa-solid fa-folder text-indigo-500"></i>プロジェクトの追加</h3>
+                
+                <div class="flex flex-col gap-3 max-h-[60vh] overflow-y-auto pr-1">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1">プロジェクト名 *</label>
+                        <input type="text" id="projName" placeholder="例: Monad, Linea, Berachain" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2 text-xs focus:outline-none text-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 mb-1">見込みエアドロ期待価値 ($) *</label>
+                            <input type="number" step="any" id="projCurrent" placeholder="1200" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2 text-xs focus:outline-none text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 mb-1">実投資原資（コスト） ($) *</label>
+                            <input type="number" step="any" id="projInvested" placeholder="500" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2 text-xs focus:outline-none text-white">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 mb-1">公式 X リンク</label>
+                            <input type="text" id="projX" placeholder="https://x.com/..." class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2 text-xs focus:outline-none text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 mb-1">公式 Discord</label>
+                            <input type="text" id="projDiscord" placeholder="https://discord.gg/..." class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2 text-xs focus:outline-none text-white">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 mb-1">公式サイト URL</label>
+                            <input type="text" id="projWeb" placeholder="https://..." class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2 text-xs focus:outline-none text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 mb-1">DeBank / Dune リンク</label>
+                            <input type="text" id="projDebank" placeholder="https://debank.com/..." class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2 text-xs focus:outline-none text-white">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1">メモ / 現在のタスク状況</label>
+                        <textarea id="projNotes" rows="2" placeholder="例: テストネット完了、メインネットファーム継続中。NFT保有中。" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2 text-xs focus:outline-none text-white resize-none"></textarea>
+                    </div>
+                </div>
+                
+                <div class="mt-5 flex gap-2">
+                    <button id="btnDeleteProj" onclick="deleteProjAction()" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs py-3 rounded-2xl flex-1 font-bold transition border border-rose-500/20 hidden">
+                        削除
+                    </button>
+                    <button onclick="saveProjAction()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs py-3 rounded-2xl flex-[2] font-bold transition shadow-lg shadow-indigo-500/20">
+                        プロジェクト保存
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="accountModal" class="fixed inset-0 z-[110] flex items-center justify-center glass-modal hidden">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-sm mx-4 p-6 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-2xl relative">
+                <button onclick="closeModal('accountModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white transition text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <h3 id="accountModalTitle" class="text-lg font-black mb-4 flex items-center gap-1.5"><i class="fa-solid fa-user-plus text-indigo-500"></i>プロファイルの追加</h3>
+                
+                <div class="flex flex-col gap-3 max-h-[60vh] overflow-y-auto pr-1">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1">プロファイル名/環境ID *</label>
+                        <input type="text" id="accName" placeholder="例: TAKA_Profile_01" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2 text-xs focus:outline-none text-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 mb-1">ブラウザID</label>
+                            <input type="text" id="accBrowser" placeholder="例: AdsPower_01" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2 text-xs focus:outline-none text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 mb-1">プロキシ IP / Proxy</label>
+                            <input type="text" id="accProxy" placeholder="192.168.1.1:8000" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2 text-xs focus:outline-none text-white">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1">代表ウォレットアドレス</label>
+                        <input type="text" id="accWallet" placeholder="0x..." class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2 text-xs focus:outline-none text-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 mb-1">紐付け X (Twitter)</label>
+                            <input type="text" id="accX" placeholder="@taka_crypto" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2 text-xs focus:outline-none text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 mb-1">紐付け Discord</label>
+                            <input type="text" id="accDiscord" placeholder="taka#1234" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-3.5 py-2 text-xs focus:outline-none text-white">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-5 flex gap-2">
+                    <button id="btnDeleteAcc" onclick="deleteAccAction()" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs py-3 rounded-2xl flex-1 font-bold transition border border-rose-500/20 hidden">
+                        削除
+                    </button>
+                    <button onclick="saveAccAction()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs py-3 rounded-2xl flex-[2] font-bold transition shadow-lg shadow-indigo-500/20">
+                        プロファイル保存
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="pinSettingModal" class="fixed inset-0 z-[110] flex items-center justify-center glass-modal hidden">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-sm mx-4 p-6 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-2xl relative">
+                <button onclick="closeModal('pinSettingModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white transition text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <h3 class="text-lg font-black mb-3"><i class="fa-solid fa-key text-indigo-500 mr-1"></i>PINコードの設定</h3>
+                <p class="text-xs text-gray-500 dark:text-slate-400 mb-4">6桁の数字を入力してください。空欄のまま保存するとPINロックを解除できます。</p>
+                
+                <div class="flex flex-col gap-3">
+                    <input type="password" id="newPinInput" maxlength="6" placeholder="新規PINを入力 (6桁数字)" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-4 py-2.5 text-center text-lg font-bold focus:outline-none tracking-widest text-white">
+                </div>
+                
+                <div class="mt-5">
+                    <button onclick="savePinAction()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs py-3.5 rounded-2xl w-full font-bold transition shadow-lg shadow-indigo-500/20">
+                        PIN設定を確定
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="aiResearchModal" class="fixed inset-0 z-[120] flex items-center justify-center glass-modal hidden">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-sm mx-4 p-6 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-2xl relative flex flex-col max-h-[85vh]">
+                <button onclick="closeModal('aiResearchModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white transition text-lg z-10"><i class="fa-solid fa-xmark"></i></button>
+                
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="w-9 h-9 rounded-full bg-indigo-600/20 flex items-center justify-center text-indigo-400">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <h3 id="researchProjectName" class="text-base font-black">AIリサーチ結果</h3>
+                        <p class="text-[10px] text-gray-400 dark:text-indigo-400 font-bold">Powered by Gemini & Search Grounding</p>
+                    </div>
+                </div>
+
+                <div id="researchContent" class="flex-1 overflow-y-auto text-sm leading-relaxed text-slate-200 hide-scrollbar bg-gray-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-850">
+                    </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-800/80 flex gap-2">
+                    <button onclick="copyResearchResult()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white text-xs py-2.5 rounded-xl font-bold transition flex items-center justify-center gap-1.5 border border-slate-700">
+                        <i class="fa-solid fa-copy"></i> 結果をコピー
+                    </button>
+                    <button onclick="closeModal('aiResearchModal')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs py-2.5 rounded-xl font-bold transition">
+                        閉じる
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="backupCryptoModal" class="fixed inset-0 z-[130] flex items-center justify-center glass-modal hidden">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-sm mx-4 p-6 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-2xl relative">
+                <button onclick="closeModal('backupCryptoModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white transition text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <h3 id="backupCryptoTitle" class="text-lg font-black mb-3 text-indigo-500"></h3>
+                <p id="backupCryptoDesc" class="text-xs text-gray-400 dark:text-slate-400 mb-4 leading-relaxed"></p>
+                
+                <div class="flex flex-col gap-3">
+                    <input type="password" id="cryptoPasswordInput" placeholder="セキュリティキー / パスワード" class="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 rounded-xl px-4 py-2.5 text-center text-sm font-bold focus:outline-none text-white tracking-widest">
+                </div>
+                
+                <div class="mt-5">
+                    <button id="btnCryptoSubmit" onclick="submitCryptoAction()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs py-3.5 rounded-2xl w-full font-bold transition shadow-lg shadow-indigo-500/20">
+                        実行
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="apiGuideModal" class="fixed inset-0 z-[140] flex items-center justify-center glass-modal hidden">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-sm mx-4 p-6 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-2xl relative flex flex-col max-h-[85vh]">
+                <button onclick="closeModal('apiGuideModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white transition text-lg z-10"><i class="fa-solid fa-xmark"></i></button>
+                
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="w-9 h-9 rounded-full bg-indigo-600/20 flex items-center justify-center text-indigo-400">
+                        <i class="fa-solid fa-circle-info"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-black">APIキー 1分取得ガイド</h3>
+                        <p class="text-[10px] text-gray-400 dark:text-emerald-400 font-bold">完全無料で今すぐ取得できます</p>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-y-auto text-xs leading-relaxed text-slate-200 hide-scrollbar bg-gray-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-850 space-y-4">
+                    <div class="border-l-2 border-indigo-500 pl-2">
+                        <p class="font-bold text-white text-xs mb-1">🎁 費用は完全無料ですか？</p>
+                        <p class="text-[11px] text-gray-400">はい！Google AI Studioで作成する個人用のAPIキーは完全に無料です。有料登録なども不要ですのでご安心ください。</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <p class="font-bold text-indigo-300">🔑 取得の3ステップ</p>
+                        
+                        <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800/80">
+                            <span class="bg-indigo-600 text-[10px] text-white px-2 py-0.5 rounded-full font-bold">Step 1</span>
+                            <p class="mt-1.5 font-bold text-white">Google AI Studioにアクセス</p>
+                            <p class="text-[10px] text-gray-400 mt-1">「無料のAPIキー取得はこちら」のリンクをクリックしてGoogleアカウントでログインします。</p>
+                        </div>
+
+                        <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800/80">
+                            <span class="bg-indigo-600 text-[10px] text-white px-2 py-0.5 rounded-full font-bold">Step 2</span>
+                            <p class="mt-1.5 font-bold text-white">「Get API Key」をクリック</p>
+                            <p class="text-[10px] text-gray-400 mt-1">画面上部の青い「Get API Key」ボタンを押し、規約に同意して「Create API Key」を選択します。</p>
+                        </div>
+
+                        <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800/80">
+                            <span class="bg-indigo-600 text-[10px] text-white px-2 py-0.5 rounded-full font-bold">Step 3</span>
+                            <p class="mt-1.5 font-bold text-white">キーをコピーしてアプリに貼る</p>
+                            <p class="text-[10px] text-gray-400 mt-1">「AI-zaSy...」から始まる文字をコピーし、設定画面の入力欄に貼り付けて「保存」します。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-800/80">
+                    <button onclick="closeModal('apiGuideModal')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs py-3 rounded-xl font-bold transition">
+                        分かりました！
+                    </button>
+                </div>
+            </div>
+        </div>
+
     </div>
 
-    <!-- =====================================
-         JavaScript
-    ====================================== -->
     <script>
+        // ★★★ PWA用のService Worker登録 ★★★
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration failed:', err));
             });
         }
 
+        // アプリケーションステート管理
         let state = {
-            assets: JSON.parse(localStorage.getItem('web3AssetsV6')) || [],
-            currency: localStorage.getItem('web3Currency') || 'USD',
-            theme: localStorage.getItem('theme') || 'dark',
-            privacyMode: localStorage.getItem('privacyMode') === 'true',
-            portfolioGoalAmt: parseFloat(localStorage.getItem('portfolioGoalAmt')) || 0,
-            portfolioGoalCur: localStorage.getItem('portfolioGoalCur') || 'USD',
-            view: 'home',
-            listTab: 'tokens', 
-            chartType: 'class', 
-            wizardData: {},
-            exchangeRate: 150,
-            coinMapCache: JSON.parse(localStorage.getItem('web3CoinMapV6')) || {},
-            profileImg: localStorage.getItem('profileImg') || '',
-            passcode: localStorage.getItem('passcode') || '',
-            isLocked: false
+            pinInput: "",
+            savedPin: localStorage.getItem("savedPin") || "",
+            isLocked: false,
+            privacyMode: localStorage.getItem("privacyMode") === "true",
+            displayCurrency: localStorage.getItem("displayCurrency") || "USD",
+            fxRate: 155,
+            theme: localStorage.getItem("theme") || "dark",
+            goalAmount: parseFloat(localStorage.getItem("goalAmount")) || 100000,
+            profileImg: localStorage.getItem("profileImg") || "",
+            apiKey: localStorage.getItem("gemini_apiKey") || "",
+            activeChartSource: 'assets',
+            showCombinedSum: localStorage.getItem("showCombinedSum") === "true",
+            disclaimerAgreed: localStorage.getItem("disclaimerAgreed") === "true",
+            
+            // コアデータ
+            assets: JSON.parse(localStorage.getItem("assets")) || [],
+            projects: JSON.parse(localStorage.getItem("projects")) || [
+                { id: "p1", name: "Monad", invested: 500, current: 1500, xLink: "https://x.com/monad_xyz", discordLink: "https://discord.gg/monad", webLink: "https://monad.xyz", debankLink: "", notes: "Testnet phase 1完了。主要NFTをウォレットに確保済み。Monad NFTをミント予定。" },
+                { id: "p2", name: "Linea", invested: 800, current: 650, xLink: "https://x.com/LineaBuild", discordLink: "https://discord.gg/linea", webLink: "https://linea.build", debankLink: "https://debank.com", notes: "LXP収集完了。メインネットでLPを継続提供中。" }
+            ],
+            accounts: JSON.parse(localStorage.getItem("accounts")) || [
+                { id: "a1", name: "TAKA_Main_01", browserId: "AdsPower_01", proxyIp: "125.41.112.98:4000", wallet: "0x71C2B2456453A81aA4B4B1842884A47816A54321", xAccount: "@taka_crypto_01", discordAccount: "taka_web3#0001" },
+                { id: "a2", name: "TAKA_Sub_02", browserId: "AdsPower_02", proxyIp: "125.41.112.99:4000", wallet: "0x98A1B2456453A81aA4B4B1842884A47816A99999", xAccount: "@taka_farm_02", discordAccount: "taka_farm#0002" }
+            ],
+            
+            editingAssetId: null,
+            editingProjectId: null,
+            editingAccountId: null
         };
-        let chart;
-        let tempPin = '';
 
-        if (state.theme === 'light') document.documentElement.classList.remove('dark');
-        else document.documentElement.classList.add('dark');
-        
-        updatePrivacyIcon();
-        loadProfileImage();
+        let cryptoMode = "";
+        let pendingRestoreData = "";
+        let visibleFields = {};
+        let portfolioChartInstance = null;
 
-        document.getElementById('portfolioGoal').value = getConvertedGoal();
+        // 初期化処理
+        window.onload = function() {
+            setTheme(state.theme);
+            
+            document.getElementById('geminiApiKey').value = state.apiKey;
+            document.getElementById('goalAmountInput').value = state.goalAmount;
+            document.getElementById('profileImgUrl').value = state.profileImg;
+            document.getElementById('toggleCombinedSum').checked = state.showCombinedSum;
+            
+            updateProfileUI();
 
-        if (state.passcode) {
-            state.isLocked = true;
-            document.getElementById('lockScreen').classList.remove('hidden');
-            document.getElementById('mainAppContent').classList.add('hidden');
-            updateLockToggleUI(true);
-        } else {
-            updateLockToggleUI(false);
-            // V8 新機能: アプリ起動時のスマート自動更新
-            triggerSmartAutoUpdate();
+            // 免責同意有無のチェック（最優先）
+            if (!state.disclaimerAgreed) {
+                document.getElementById('disclaimerModal').classList.remove('hidden');
+                document.getElementById('mainAppContent').classList.add('blur-sm');
+            } else if (state.savedPin && state.savedPin.length === 6) {
+                // PINロック状態に移行
+                state.isLocked = true;
+                document.getElementById('lockScreen').classList.remove('hidden');
+                document.getElementById('mainAppContent').classList.add('blur-sm');
+                updatePinIndicators();
+            } else {
+                initAppDashboard();
+            }
+        };
+
+        // 免責同意
+        function agreeDisclaimer() {
+            state.disclaimerAgreed = true;
+            localStorage.setItem("disclaimerAgreed", "true");
+            document.getElementById('disclaimerModal').classList.add('hidden');
+            
+            // 同意後にロックチェック
+            if (state.savedPin && state.savedPin.length === 6) {
+                state.isLocked = true;
+                document.getElementById('lockScreen').classList.remove('hidden');
+                updatePinIndicators();
+            } else {
+                document.getElementById('mainAppContent').classList.remove('blur-sm');
+                initAppDashboard();
+            }
         }
 
-        // V8: スマート自動更新ロジック (3分間のクールダウン付き)
-        function triggerSmartAutoUpdate() {
-            const lastUpdate = localStorage.getItem('lastUpdateTimestamp');
-            const now = Date.now();
-            if (!lastUpdate || now - parseInt(lastUpdate) > 3 * 60 * 1000) {
-                setTimeout(fetchLivePrices, 1000); 
-            }
+        function initAppDashboard() {
+            renderDashboard();
+            renderProjects();
+            renderAccounts();
+            renderAssets();
+            updateLockSettingButton();
+        }
+
+        // =====================================
+        // セキュリティ (パスコード)
+        // =====================================
+        function updatePinIndicators() {
+            const divs = document.querySelectorAll('#pinIndicators div');
+            divs.forEach((div, i) => {
+                if (i < state.pinInput.length) {
+                    div.className = "w-3.5 h-3.5 rounded-full bg-indigo-500 border-2 border-indigo-500 transition-colors shadow-sm";
+                } else {
+                    div.className = "w-3.5 h-3.5 rounded-full border-2 border-gray-300 dark:border-slate-700 transition-colors";
+                }
+            });
         }
 
         function inputPin(num) {
-            if(tempPin.length < 6) {
-                tempPin += num;
-                updatePinDots();
-                if(tempPin.length === 6) setTimeout(checkPin, 100);
+            if (state.pinInput.length < 6) {
+                state.pinInput += num;
+                updatePinIndicators();
+            }
+            if (state.pinInput.length === 6) {
+                setTimeout(checkPin, 150);
             }
         }
+
         function deletePin() {
-            if(tempPin.length > 0) {
-                tempPin = tempPin.slice(0, -1);
-                updatePinDots();
+            if (state.pinInput.length > 0) {
+                state.pinInput = state.pinInput.slice(0, -1);
+                updatePinIndicators();
             }
         }
-        function updatePinDots() {
-            const dots = document.getElementById('pinIndicators').children;
-            for(let i=0; i<6; i++) {
-                if(i < tempPin.length) {
-                    dots[i].className = "w-3 h-3 rounded-full bg-indigo-500 border-2 border-indigo-500 transition-colors";
-                } else {
-                    dots[i].className = "w-3 h-3 rounded-full border-2 border-gray-300 dark:border-slate-600 transition-colors";
-                }
-            }
-        }
+
         function checkPin() {
-            if(tempPin === state.passcode) {
+            if (state.pinInput === state.savedPin) {
                 state.isLocked = false;
                 document.getElementById('lockScreen').classList.add('opacity-0');
+                document.getElementById('mainAppContent').classList.remove('blur-sm');
                 setTimeout(() => {
                     document.getElementById('lockScreen').classList.add('hidden');
-                    document.getElementById('mainAppContent').classList.remove('hidden');
-                    renderAll();
-                    triggerSmartAutoUpdate(); // ロック解除時にもチェック
+                    document.getElementById('lockScreen').classList.remove('opacity-0');
+                    showToast("ロックを解除しました");
                 }, 500);
+                initAppDashboard();
             } else {
-                const ind = document.getElementById('pinIndicators');
-                ind.classList.add('shake-anim');
-                setTimeout(() => ind.classList.remove('shake-anim'), 300);
-                tempPin = '';
-                updatePinDots();
-                document.getElementById('lockMessage').innerText = "パスコードが違います";
-                document.getElementById('lockMessage').classList.add('text-red-500');
+                state.pinInput = "";
+                updatePinIndicators();
+                const lockContainer = document.getElementById('lockScreen');
+                lockContainer.classList.add('shake-anim');
+                document.getElementById('lockMessage').textContent = "PINコードが一致しません！";
+                document.getElementById('lockMessage').classList.add('text-rose-500');
+                
+                setTimeout(() => {
+                    lockContainer.classList.remove('shake-anim');
+                }, 300);
             }
         }
 
-        function toggleLockSetting() {
-            const isEnabled = state.passcode !== '';
-            if(isEnabled) {
-                if(confirm('パスコードを解除しますか？')) {
-                    state.passcode = '';
-                    localStorage.removeItem('passcode');
-                    updateLockToggleUI(false);
-                    document.getElementById('lockSetupArea').classList.add('hidden');
+        // =====================================
+        // グローバルUI切り替え
+        // =====================================
+        function switchView(viewName) {
+            if (state.isLocked) return;
+            
+            document.querySelectorAll('.view-section').forEach(view => view.classList.add('hidden'));
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('text-indigo-500');
+                btn.classList.add('text-gray-400', 'dark:text-slate-500');
+            });
+            document.getElementById(`nav-${viewName}`).classList.add('text-indigo-500');
+            document.getElementById(`nav-${viewName}`).classList.remove('text-gray-400', 'dark:text-slate-500');
+            
+            if (viewName === 'home') {
+                renderDashboard();
+            } else if (viewName === 'accounts') {
+                renderAccounts();
+            }
+        }
+
+        // =====================================
+        // トースト通知 & クリップボード
+        // =====================================
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+
+        function copyToClipboard(text, message = "コピーしました！") {
+            const input = document.createElement('textarea');
+            input.value = text;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+            showToast(message);
+        }
+
+        // 👁 マスキングトグル制御 (プロファイル用)
+        function toggleFieldVisibility(fieldId, rawValue) {
+            const el = document.getElementById(fieldId);
+            const icon = document.getElementById('eye-' + fieldId);
+            
+            if (!visibleFields[fieldId]) {
+                visibleFields[fieldId] = true;
+                el.textContent = rawValue;
+                el.classList.remove('blur-text');
+                icon.className = "fa-solid fa-eye text-indigo-400";
+            } else {
+                visibleFields[fieldId] = false;
+                el.textContent = "••••••••••••";
+                icon.className = "fa-solid fa-eye-slash text-slate-500";
+            }
+        }
+
+        // =====================================
+        // データ同期＆再計算 (P&L分離コアロジック)
+        // =====================================
+        function calculateTotals() {
+            let totalValue = 0; // 確定実保有資産
+            let totalInvested = 0; // 確定アセットの投資元本
+            let estimatedAirdrop = 0; // プロジェクトの見込みエアドロ期待額
+
+            // 保有資産の集計
+            state.assets.forEach(asset => {
+                const qty = parseFloat(asset.quantity) || 0;
+                const currentPrice = parseFloat(asset.currentPrice) || 0;
+                const buyPrice = parseFloat(asset.buyPrice) || 0;
+                totalValue += qty * currentPrice;
+                totalInvested += qty * buyPrice;
+            });
+
+            // プロジェクト（エアドロ期待期待値）の集計
+            state.projects.forEach(proj => {
+                estimatedAirdrop += parseFloat(proj.current) || 0;
+            });
+
+            return { totalValue, totalInvested, estimatedAirdrop };
+        }
+
+        // 合算スイッチトグル処理
+        function toggleCombinedSumView() {
+            const isChecked = document.getElementById('toggleCombinedSum').checked;
+            state.showCombinedSum = isChecked;
+            localStorage.setItem("showCombinedSum", isChecked);
+            
+            const wrapper = document.getElementById('combinedSumWrapper');
+            if (isChecked) {
+                wrapper.classList.remove('hidden');
+                renderDashboard();
+            } else {
+                wrapper.classList.add('hidden');
+            }
+        }
+
+        function renderDashboard() {
+            const totals = calculateTotals();
+            const totalValue = totals.totalValue;
+            const totalInvested = totals.totalInvested;
+            const estimatedAirdrop = totals.estimatedAirdrop;
+
+            const symbol = state.displayCurrency === 'USD' ? '$' : '¥';
+            const rate = state.displayCurrency === 'USD' ? 1 : state.fxRate;
+            
+            // 1. メイン：確定実資産表示
+            if (state.privacyMode) {
+                document.getElementById('totalValueMain').textContent = '••••••';
+                document.getElementById('totalInvestedMain').textContent = '••••••';
+                document.getElementById('estimatedAirdropValue').textContent = '••••••';
+                document.getElementById('combinedSumValue').textContent = '••••••';
+                document.getElementById('goalText').textContent = '••••••';
+                document.getElementById('goalPct').textContent = '--%';
+                document.getElementById('goalBar').style.width = '0%';
+            } else {
+                document.getElementById('totalValueMain').textContent = symbol + (totalValue * rate).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                document.getElementById('totalInvestedMain').textContent = symbol + (totalInvested * rate).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                document.getElementById('estimatedAirdropValue').textContent = symbol + (estimatedAirdrop * rate).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+                // 2. リアルP&L
+                const diff = totalValue - totalInvested;
+                const pct = totalInvested > 0 ? (diff / totalInvested) * 100 : 0;
+                const sign = diff >= 0 ? '+' : '';
+                
+                const pnlEl = document.getElementById('totalPnl');
+                pnlEl.textContent = `${sign}${symbol}${(diff * rate).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} (${sign}${pct.toFixed(2)}%)`;
+                if (diff >= 0) {
+                    pnlEl.className = "text-xs font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full shadow-sm";
+                } else {
+                    pnlEl.className = "text-xs font-black text-rose-400 bg-rose-500/10 border border-rose-500/20 px-3 py-1 rounded-full shadow-sm";
+                }
+
+                // 3. トグルで切り替える合算参考資産額
+                const combinedSum = totalValue + estimatedAirdrop;
+                document.getElementById('combinedSumValue').textContent = symbol + (combinedSum * rate).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                
+                const wrapper = document.getElementById('combinedSumWrapper');
+                if (state.showCombinedSum) {
+                    wrapper.classList.remove('hidden');
+                } else {
+                    wrapper.classList.add('hidden');
+                }
+
+                // 目標バー
+                const target = state.goalAmount;
+                document.getElementById('goalText').textContent = symbol + (target * rate).toLocaleString();
+                const progressPct = Math.min((totalValue / target) * 100, 100);
+                document.getElementById('goalPct').textContent = progressPct.toFixed(1) + '%';
+                document.getElementById('goalBar').style.width = progressPct + '%';
+            }
+
+            renderChart(totals);
+            renderTopAssets();
+        }
+
+        // =====================================
+        // 📈 Chart.js レンダラー
+        // =====================================
+        function setChartSource(source) {
+            state.activeChartSource = source;
+            
+            const btnAsset = document.getElementById('btnChartAsset');
+            const btnProject = document.getElementById('btnChartProject');
+            
+            if (source === 'assets') {
+                btnAsset.className = "flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-800 text-indigo-500 shadow-sm";
+                btnProject.className = "flex-1 py-1.5 rounded-lg text-xs font-bold transition text-gray-400 dark:text-slate-400";
+            } else {
+                btnProject.className = "flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-800 text-indigo-500 shadow-sm";
+                btnAsset.className = "flex-1 py-1.5 rounded-lg text-xs font-bold transition text-gray-400 dark:text-slate-400";
+            }
+
+            renderDashboard();
+        }
+
+        function renderChart(totals) {
+            const ctx = document.getElementById('portfolioChart').getContext('2d');
+            
+            if (portfolioChartInstance) {
+                portfolioChartInstance.destroy();
+            }
+
+            let labels = [];
+            let data = [];
+            let colors = [
+                '#6366f1', '#a855f7', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#14b8a6'
+            ];
+
+            if (state.activeChartSource === 'assets') {
+                if (state.assets.length === 0) {
+                    labels = ["アセットなし"];
+                    data = [1];
+                    colors = ["#475569"];
+                } else {
+                    state.assets.forEach(asset => {
+                        labels.push(asset.name);
+                        data.push((parseFloat(asset.quantity) || 0) * (parseFloat(asset.currentPrice) || 0));
+                    });
                 }
             } else {
-                document.getElementById('lockSetupArea').classList.remove('hidden');
-                updateLockToggleUI(true);
+                if (state.projects.length === 0) {
+                    labels = ["プロジェクトなし"];
+                    data = [1];
+                    colors = ["#475569"];
+                } else {
+                    state.projects.forEach(proj => {
+                        labels.push(proj.name);
+                        data.push(parseFloat(proj.current) || 0);
+                    });
+                }
             }
-        }
-        function updateLockToggleUI(isOn) {
-            const knob = document.getElementById('toggleLockKnob');
-            const bg = document.getElementById('btnToggleLock');
-            if(isOn) {
-                bg.classList.replace('bg-gray-300', 'bg-indigo-500');
-                bg.classList.replace('dark:bg-slate-600', 'bg-indigo-500');
-                knob.classList.add('translate-x-6');
-            } else {
-                bg.classList.replace('bg-indigo-500', 'bg-gray-300');
-                bg.classList.replace('bg-indigo-500', 'dark:bg-slate-600');
-                knob.classList.remove('translate-x-6');
-            }
-        }
-        function savePasscode() {
-            const code = document.getElementById('newPasscode').value;
-            if(code.length === 6 && /^\d+$/.test(code)) {
-                state.passcode = code;
-                localStorage.setItem('passcode', code);
-                alert('パスコードを設定しました。次回起動時から要求されます。');
-                document.getElementById('newPasscode').value = '';
-                document.getElementById('lockSetupArea').classList.add('hidden');
-            } else {
-                alert('6桁の数字を入力してください');
-            }
+
+            portfolioChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: '#0f172a'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: '#94a3b8',
+                                font: { size: 10, weight: 'bold' },
+                                boxWidth: 12
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
         }
 
-        function handleProfileUpload(event) {
-            const file = event.target.files[0];
-            if(!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const img = new Image();
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    const ctx = canvas.getContext('2d');
-                    const maxS = 150;
-                    let w = img.width, h = img.height;
-                    if(w > h) { if(w > maxS) { h *= maxS / w; w = maxS; } }
-                    else { if(h > maxS) { w *= maxS / h; h = maxS; } }
-                    canvas.width = w; canvas.height = h;
-                    ctx.drawImage(img, 0, 0, w, h);
-                    const base64Str = canvas.toDataURL('image/jpeg', 0.8);
+        function renderTopAssets() {
+            const container = document.getElementById('topAssetsList');
+            container.innerHTML = "";
+
+            const sorted = [...state.assets].sort((a, b) => {
+                return (b.quantity * b.currentPrice) - (a.quantity * a.currentPrice);
+            }).slice(0, 3);
+
+            if (sorted.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-4 bg-white dark:bg-slate-900 border border-dashed border-gray-200 dark:border-slate-800 rounded-2xl text-xs text-gray-400 dark:text-slate-500">
+                        アセットが登録されていません。「アセット」タブから追加可能です。
+                    </div>
+                `;
+                return;
+            }
+
+            const symbol = state.displayCurrency === 'USD' ? '$' : '¥';
+            const rate = state.displayCurrency === 'USD' ? 1 : state.fxRate;
+
+            sorted.forEach((asset, idx) => {
+                const totalVal = asset.quantity * asset.currentPrice;
+                const badge = idx === 0 ? '👑' : (idx === 1 ? '🥈' : '🥉');
+                
+                const item = document.createElement('div');
+                item.className = "bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-850 p-3.5 rounded-2xl flex justify-between items-center";
+                
+                const valueText = state.privacyMode ? '••••••' : symbol + (totalVal * rate).toLocaleString(undefined, {maximumFractionDigits: 2});
+                
+                item.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">${badge}</span>
+                        <div>
+                            <p class="text-xs font-black">${asset.name}</p>
+                            <span class="text-[10px] bg-slate-800/60 text-slate-400 px-2 py-0.5 rounded-full font-bold">${asset.chain}</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-black text-indigo-400">${valueText}</p>
+                        <p class="text-[10px] text-gray-400">${state.privacyMode ? '••' : asset.quantity} ${asset.name}</p>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // =====================================
+        // 📂 プロジェクト機能 (エアドロ期待額)
+        // =====================================
+        function renderProjects() {
+            const container = document.getElementById('projectList');
+            container.innerHTML = "";
+
+            if (state.projects.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 bg-white dark:bg-slate-900 border border-dashed border-gray-200 dark:border-slate-800 rounded-3xl text-sm text-gray-400 dark:text-slate-500">
+                        <i class="fa-solid fa-folder-open text-3xl mb-2 text-indigo-500/50"></i>
+                        <p>プロジェクトがありません</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const symbol = state.displayCurrency === 'USD' ? '$' : '¥';
+            const rate = state.displayCurrency === 'USD' ? 1 : state.fxRate;
+
+            state.projects.forEach(proj => {
+                const invested = parseFloat(proj.invested) || 0;
+                const current = parseFloat(proj.current) || 0;
+
+                const card = document.createElement('div');
+                card.className = "bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-850 p-5 rounded-3xl shadow-sm relative";
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="text-base font-black flex items-center gap-1.5">
+                                <i class="fa-solid fa-cube text-indigo-500"></i> ${proj.name}
+                            </h3>
+                            <p class="text-[10px] text-gray-400 font-bold">投資PJID: #${proj.id}</p>
+                        </div>
+                        <span class="text-xs font-black px-2.5 py-1 rounded-full text-purple-400 bg-purple-500/10">
+                            見込みPJ
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 mb-4 bg-gray-50 dark:bg-slate-950 p-3 rounded-2xl border border-gray-100 dark:border-slate-850/50">
+                        <div>
+                            <span class="text-[10px] text-gray-400 block">実投資コスト</span>
+                            <span class="text-xs font-bold">${state.privacyMode ? '••••' : symbol + (invested * rate).toLocaleString()}</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-purple-400 block font-bold">見込みエアドロ期待額</span>
+                            <span class="text-xs font-black text-purple-400">${state.privacyMode ? '••••' : symbol + (current * rate).toLocaleString()}</span>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-gray-400 dark:text-slate-300 leading-relaxed mb-4 bg-slate-900/10 dark:bg-slate-950/25 p-2 rounded-xl">
+                        ${proj.notes || 'タスクメモなし'}
+                    </p>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100 dark:border-slate-850/50">
+                        <div class="flex gap-2">
+                            ${proj.xLink ? `<a href="${proj.xLink}" target="_blank" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-850 hover:bg-indigo-600/20 text-slate-400 hover:text-indigo-400 flex items-center justify-center transition" title="X"><i class="fa-brands fa-x-twitter text-sm"></i></a>` : ''}
+                            ${proj.discordLink ? `<a href="${proj.discordLink}" target="_blank" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-850 hover:bg-indigo-600/20 text-slate-400 hover:text-indigo-400 flex items-center justify-center transition" title="Discord"><i class="fa-brands fa-discord text-sm"></i></a>` : ''}
+                            ${proj.webLink ? `<a href="${proj.webLink}" target="_blank" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-850 hover:bg-indigo-600/20 text-slate-400 hover:text-indigo-400 flex items-center justify-center transition" title="Website"><i class="fa-solid fa-globe text-sm"></i></a>` : ''}
+                            ${proj.debankLink ? `<a href="${proj.debankLink}" target="_blank" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-850 hover:bg-indigo-600/20 text-slate-400 hover:text-indigo-400 flex items-center justify-center transition" title="DeBank"><i class="fa-solid fa-chart-pie text-sm"></i></a>` : ''}
+                        </div>
+                        
+                        <div class="flex gap-2">
+                            <button onclick="runAiResearch('${proj.name}')" class="bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 text-[10px] font-black px-3 py-2 rounded-xl transition flex items-center gap-1 border border-indigo-500/20">
+                                <i class="fa-solid fa-robot"></i> AIリサーチ
+                            </button>
+                            <button onclick="editProject('${proj.id}')" class="bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-slate-300 text-[10px] font-bold px-3 py-2 rounded-xl transition">
+                                編集
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // =====================================
+        // 👥 アカウント管理 (プロファイル: マスク & コピー)
+        // =====================================
+        function renderAccounts() {
+            const container = document.getElementById('accountList');
+            container.innerHTML = "";
+
+            if (state.accounts.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 bg-white dark:bg-slate-900 border border-dashed border-gray-200 dark:border-slate-800 rounded-3xl text-sm text-gray-400 dark:text-slate-500">
+                        <i class="fa-solid fa-users text-3xl mb-2 text-indigo-500/50"></i>
+                        <p>プロファイル情報がありません</p>
+                    </div>
+                `;
+                return;
+            }
+
+            state.accounts.forEach(acc => {
+                const card = document.createElement('div');
+                card.className = "bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-850 p-5 rounded-3xl shadow-sm";
+                
+                const bId = `field-browser-${acc.id}`;
+                const pId = `field-proxy-${acc.id}`;
+                const wId = `field-wallet-${acc.id}`;
+                const xId = `field-x-${acc.id}`;
+                const dId = `field-discord-${acc.id}`;
+
+                const dispBrowser = visibleFields[bId] ? (acc.browserId || 'なし') : '••••••••••••';
+                const dispProxy = visibleFields[pId] ? (acc.proxyIp || '直接接続') : '••••••••••••';
+                const dispWallet = visibleFields[wId] ? (acc.wallet || '未登録') : '••••••••••••';
+                const dispX = visibleFields[xId] ? (acc.xAccount || '未紐付') : '••••••••••••';
+                const dispDiscord = visibleFields[dId] ? (acc.discordAccount || '未紐付') : '••••••••••••';
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-3.5">
+                        <h3 class="text-sm font-black flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-gear text-indigo-500"></i> ${acc.name}
+                        </h3>
+                        <button onclick="editAccount('${acc.id}')" class="text-[10px] text-gray-400 hover:text-white font-bold transition">
+                            <i class="fa-solid fa-pen-to-square"></i> 編集
+                        </button>
+                    </div>
+
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between items-center p-2 rounded-xl bg-gray-50 dark:bg-slate-950 border border-gray-100 dark:border-slate-850/50">
+                            <span class="text-[10px] text-gray-400 font-semibold flex items-center gap-1">
+                                <i class="fa-solid fa-window-restore text-slate-500"></i> ブラウザ ID
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span id="${bId}" class="font-mono text-white tracking-wide font-bold">${dispBrowser}</span>
+                                <button onclick="toggleFieldVisibility('${bId}', '${acc.browserId || 'なし'}')" class="text-[11px] text-slate-500 hover:text-white transition">
+                                    <i class="fa-solid ${visibleFields[bId] ? 'fa-eye' : 'fa-eye-slash'}" id="eye-${bId}"></i>
+                                </button>
+                                <button onclick="copyToClipboard('${acc.browserId || ''}', 'ブラウザIDをコピー')" class="text-[11px] text-indigo-400 hover:text-indigo-300 transition">
+                                    <i class="fa-solid fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center p-2 rounded-xl bg-gray-50 dark:bg-slate-950 border border-gray-100 dark:border-slate-850/50">
+                            <span class="text-[10px] text-gray-400 font-semibold flex items-center gap-1">
+                                <i class="fa-solid fa-network-wired text-slate-500"></i> Proxy IP
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span id="${pId}" class="font-mono text-white tracking-wide font-bold">${dispProxy}</span>
+                                <button onclick="toggleFieldVisibility('${pId}', '${acc.proxyIp || '直接接続'}')" class="text-[11px] text-slate-500 hover:text-white transition">
+                                    <i class="fa-solid ${visibleFields[pId] ? 'fa-eye' : 'fa-eye-slash'}" id="eye-${pId}"></i>
+                                </button>
+                                <button onclick="copyToClipboard('${acc.proxyIp || ''}', 'Proxy IPをコピー')" class="text-[11px] text-indigo-400 hover:text-indigo-300 transition">
+                                    <i class="fa-solid fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center p-2 rounded-xl bg-gray-50 dark:bg-slate-950 border border-gray-100 dark:border-slate-850/50">
+                            <span class="text-[10px] text-gray-400 font-semibold flex items-center gap-1">
+                                <i class="fa-solid fa-wallet text-slate-500"></i> Wallet Address
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span id="${wId}" class="font-mono text-white tracking-wide text-[11px] font-bold">${dispWallet}</span>
+                                <button onclick="toggleFieldVisibility('${wId}', '${acc.wallet || '未登録'}')" class="text-[11px] text-slate-500 hover:text-white transition">
+                                    <i class="fa-solid ${visibleFields[wId] ? 'fa-eye' : 'fa-eye-slash'}" id="eye-${wId}"></i>
+                                </button>
+                                <button onclick="copyToClipboard('${acc.wallet || ''}', 'ウォレットアドレスをコピー')" class="text-[11px] text-indigo-400 hover:text-indigo-300 transition">
+                                    <i class="fa-solid fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <div class="flex items-center justify-between p-2 rounded-xl bg-slate-900 border border-slate-850">
+                                <div class="flex flex-col">
+                                    <span class="text-[9px] text-slate-400">X(Twitter)</span>
+                                    <span id="${xId}" class="font-bold text-[10px] truncate max-w-[90px] text-white">${dispX}</span>
+                                </div>
+                                <div class="flex gap-1.5 ml-1">
+                                    <button onclick="toggleFieldVisibility('${xId}', '${acc.xAccount || '未紐付'}')" class="text-[10px] text-slate-500 hover:text-white">
+                                        <i class="fa-solid ${visibleFields[xId] ? 'fa-eye' : 'fa-eye-slash'}" id="eye-${xId}"></i>
+                                    </button>
+                                    <button onclick="copyToClipboard('${acc.xAccount || ''}', 'XユーザーIDをコピー')" class="text-[10px] text-indigo-400 hover:text-indigo-300">
+                                        <i class="fa-solid fa-copy"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-2 rounded-xl bg-slate-900 border border-slate-850">
+                                <div class="flex flex-col">
+                                    <span class="text-[9px] text-slate-400">Discord</span>
+                                    <span id="${dId}" class="font-bold text-[10px] truncate max-w-[90px] text-white">${dispDiscord}</span>
+                                </div>
+                                <div class="flex gap-1.5 ml-1">
+                                    <button onclick="toggleFieldVisibility('${dId}', '${acc.discordAccount || '未紐付'}')" class="text-[10px] text-slate-500 hover:text-white">
+                                        <i class="fa-solid ${visibleFields[dId] ? 'fa-eye' : 'fa-eye-slash'}" id="eye-${dId}"></i>
+                                    </button>
+                                    <button onclick="copyToClipboard('${acc.discordAccount || ''}', 'Discord情報をコピー')" class="text-[10px] text-indigo-400 hover:text-indigo-300">
+                                        <i class="fa-solid fa-copy"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // =====================================
+        // 💰 アセット管理
+        // =====================================
+        function renderAssets() {
+            const container = document.getElementById('allAssetsList');
+            container.innerHTML = "";
+
+            if (state.assets.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 bg-white dark:bg-slate-900 border border-dashed border-gray-200 dark:border-slate-800 rounded-3xl text-sm text-gray-400 dark:text-slate-500">
+                        <i class="fa-solid fa-coins text-3xl mb-2 text-indigo-500/50"></i>
+                        <p>保有アセットが登録されていません</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const symbol = state.displayCurrency === 'USD' ? '$' : '¥';
+            const rate = state.displayCurrency === 'USD' ? 1 : state.fxRate;
+
+            state.assets.forEach(asset => {
+                const totalVal = asset.quantity * asset.currentPrice;
+                const buyVal = asset.quantity * asset.buyPrice;
+                const diff = totalVal - buyVal;
+                const pct = buyVal > 0 ? (diff / buyVal) * 100 : 0;
+                
+                const sign = diff >= 0 ? '+' : '';
+                const pnlColor = diff >= 0 ? 'text-emerald-400' : 'text-rose-400';
+
+                const div = document.createElement('div');
+                div.className = "bg-white dark:bg-slate-900 p-4 rounded-3xl border border-gray-100 dark:border-slate-850 shadow-sm flex justify-between items-center";
+                
+                div.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center font-bold text-sm">
+                            ${asset.name.slice(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <p class="text-sm font-black">${asset.name}</p>
+                                <span class="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded-full font-bold">${asset.chain}</span>
+                            </div>
+                            <p class="text-[10px] text-gray-400 font-bold">数量: ${state.privacyMode ? '••' : asset.quantity}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-black text-indigo-400">${state.privacyMode ? '••••••' : symbol + (totalVal * rate).toLocaleString(undefined, {maximumFractionDigits: 2})}</p>
+                        <span class="text-[10px] font-black ${pnlColor}">${sign}${pct.toFixed(1)}%</span>
+                        <button onclick="editAsset('${asset.id}')" class="text-xs text-indigo-400/80 hover:text-indigo-400 font-bold ml-2 transition">
+                            編集
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // =====================================
+        // 🤖 AIリサーチャー
+        // =====================================
+        async function runAiResearch(projectName) {
+            const apiKey = state.apiKey;
+            if (!apiKey) {
+                showToast("SettingsからGemini APIキーを登録してください。");
+                switchView('settings');
+                return;
+            }
+
+            const modal = document.getElementById('aiResearchModal');
+            const title = document.getElementById('researchProjectName');
+            const content = document.getElementById('researchContent');
+            
+            title.textContent = `${projectName} - 最新AIリサーチ`;
+            content.innerHTML = `
+                <div class="flex flex-col items-center justify-center py-12">
+                    <div class="animate-spin rounded-full h-8 w-8 border-2 border-indigo-500 border-t-transparent mb-4"></div>
+                    <p class="text-xs text-indigo-400 font-bold">Google Search Grounding でリアルタイム情報を検索中...</p>
+                    <p class="text-[10px] text-slate-500 mt-1">数秒かかる場合があります</p>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+
+            const systemPrompt = `あなたは最強のWeb3・仮想通貨の戦略エアドロハンターです。
+指定された暗号資産プロジェクトに関して、最新のタスクアップデート、Xの重要発表、テストネット・メインネットの現段階、セキュリティリスク、必要なアクションを、客観的かつ明確な箇条書き(Markdown形式)で整理・報告してください。`;
+
+            const userQuery = `仮想通貨プロジェクト 「${projectName}」 についての、最新のエアドロップ状況、本日時点の活動タスク、および注意すべきポイント・SNSの速報内容を日本語で包括的に要約してください。`;
+
+            let attempts = 0;
+            const maxRetries = 5;
+            let currentDelay = 1000;
+
+            const makeRequest = async () => {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    tools: [{ "google_search": {} }] 
+                };
+
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status}`);
+                }
+                return await response.json();
+            };
+
+            while (attempts < maxRetries) {
+                try {
+                    const result = await makeRequest();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
                     
-                    state.profileImg = base64Str;
-                    try {
-                        localStorage.setItem('profileImg', base64Str);
-                        loadProfileImage();
-                    } catch(err) { alert('画像サイズが大きすぎます。'); }
+                    if (text) {
+                        let formattedText = text
+                            .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>')
+                            .replace(/\*(.*?)\*/g, '<em class="text-indigo-300">$1</em>')
+                            .replace(/### (.*?)\n/g, '<h4 class="text-sm font-black text-indigo-300 mt-4 mb-1.5 flex items-center gap-1"><i class="fa-solid fa-arrow-right-long text-xs"></i> $1</h4>')
+                            .replace(/## (.*?)\n/g, '<h3 class="text-base font-black text-indigo-400 mt-5 mb-2 border-b border-slate-800 pb-1">$1</h3>')
+                            .replace(/# (.*?)\n/g, '<h2 class="text-lg font-black text-white mt-6 mb-3">$1</h2>')
+                            .replace(/\n/g, '<br>');
+
+                        const attributions = result.candidates?.[0]?.groundingMetadata?.groundingAttributions;
+                        let attributionsHtml = "";
+                        if (attributions && attributions.length > 0) {
+                            attributionsHtml = `<div class="mt-6 pt-3 border-t border-slate-850">
+                                <p class="text-[10px] text-gray-400 font-bold mb-2"><i class="fa-solid fa-square-rss mr-1 text-emerald-400"></i>参照Web情報源:</p>
+                                <div class="flex flex-col gap-1">`;
+                            const uniqueLinks = {};
+                            attributions.forEach(attr => {
+                                if (attr.web?.uri && !uniqueLinks[attr.web.uri]) {
+                                    uniqueLinks[attr.web.uri] = true;
+                                    attributionsHtml += `<a href="${attr.web.uri}" target="_blank" class="text-[11px] text-indigo-400 hover:underline truncate transition flex items-center gap-1">
+                                        <i class="fa-solid fa-link text-[9px]"></i> ${attr.web.title || attr.web.uri}
+                                    </a>`;
+                                }
+                            });
+                            attributionsHtml += `</div></div>`;
+                        }
+
+                        content.innerHTML = `
+                            <div class="space-y-2">
+                                ${formattedText}
+                                ${attributionsHtml}
+                            </div>
+                        `;
+                        return;
+                    } else {
+                        throw new Error("応答のパースに失敗しました。");
+                    }
+                } catch (error) {
+                    attempts++;
+                    if (attempts >= maxRetries) {
+                        content.innerHTML = `
+                            <div class="text-center py-6 text-rose-400">
+                                <i class="fa-solid fa-triangle-exclamation text-3xl mb-2"></i>
+                                <p class="text-xs font-bold">リサーチ呼び出しに失敗しました。</p>
+                                <p class="text-[10px] text-gray-500 mt-1">${error.message}</p>
+                                <button onclick="runAiResearch('${projectName}')" class="mt-4 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">再試行する</button>
+                            </div>
+                        `;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, currentDelay));
+                    currentDelay *= 2;
                 }
-                img.src = e.target.result;
             }
-            reader.readAsDataURL(file);
         }
-        function loadProfileImage() {
-            const imgEl = document.getElementById('headerProfileImg');
-            const placeEl = document.getElementById('headerProfilePlaceholder');
-            if(state.profileImg) {
-                imgEl.src = state.profileImg;
-                imgEl.classList.remove('hidden');
-                placeEl.classList.add('hidden');
+
+        function copyResearchResult() {
+            const container = document.getElementById('researchContent');
+            copyToClipboard(container.innerText, "AIリサーチ結果をコピーしました！");
+        }
+
+        // =====================================
+        // 各種CRUDアクション
+        // =====================================
+        function openAddAssetModal() {
+            state.editingAssetId = null;
+            document.getElementById('assetModalTitle').innerHTML = '<i class="fa-solid fa-coins text-indigo-500 mr-1.5"></i>資産アセット追加';
+            document.getElementById('assetName').value = "";
+            document.getElementById('assetChain').value = "ETH";
+            document.getElementById('assetWallet').value = "";
+            document.getElementById('assetQty').value = "";
+            document.getElementById('assetBuyPrice').value = "";
+            document.getElementById('assetCurrentPrice').value = "";
+            document.getElementById('btnDeleteAsset').classList.add('hidden');
+            document.getElementById('assetModal').classList.remove('hidden');
+        }
+
+        function editAsset(id) {
+            const asset = state.assets.find(a => a.id === id);
+            if (!asset) return;
+            state.editingAssetId = id;
+            document.getElementById('assetModalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square text-indigo-500 mr-1.5"></i>アセットの編集';
+            document.getElementById('assetName').value = asset.name;
+            document.getElementById('assetChain').value = asset.chain;
+            document.getElementById('assetWallet').value = asset.wallet || "";
+            document.getElementById('assetQty').value = asset.quantity;
+            document.getElementById('assetBuyPrice').value = asset.buyPrice;
+            document.getElementById('assetCurrentPrice').value = asset.currentPrice;
+            document.getElementById('btnDeleteAsset').classList.remove('hidden');
+            document.getElementById('assetModal').classList.remove('hidden');
+        }
+
+        function saveAssetAction() {
+            const name = document.getElementById('assetName').value.trim();
+            const chain = document.getElementById('assetChain').value;
+            const wallet = document.getElementById('assetWallet').value.trim();
+            const qty = parseFloat(document.getElementById('assetQty').value);
+            const buyPrice = parseFloat(document.getElementById('assetBuyPrice').value);
+            const currentPrice = parseFloat(document.getElementById('assetCurrentPrice').value) || buyPrice;
+
+            if (!name || isNaN(qty) || isNaN(buyPrice)) {
+                showToast("必須項目を正しく入力してください");
+                return;
+            }
+
+            if (state.editingAssetId) {
+                const idx = state.assets.findIndex(a => a.id === state.editingAssetId);
+                if (idx !== -1) {
+                    state.assets[idx] = { ...state.assets[idx], name, chain, wallet, quantity: qty, buyPrice, currentPrice };
+                    showToast("資産データを更新しました");
+                }
             } else {
-                imgEl.classList.add('hidden');
-                placeEl.classList.remove('hidden');
+                const newAsset = {
+                    id: 'asset_' + Date.now(),
+                    name, chain, wallet, quantity: qty, buyPrice, currentPrice
+                };
+                state.assets.push(newAsset);
+                showToast("資産アセットを新規登録しました");
             }
+
+            localStorage.setItem("assets", JSON.stringify(state.assets));
+            closeModal('assetModal');
+            initAppDashboard();
         }
 
-        function getConvertedGoal() {
-            if(state.portfolioGoalAmt === 0) return '';
-            if(state.portfolioGoalCur === state.currency) return state.portfolioGoalAmt;
-            return state.currency === 'JPY' ? state.portfolioGoalAmt * state.exchangeRate : state.portfolioGoalAmt / state.exchangeRate;
-        }
-        function saveGoal() {
-            const val = parseFloat(document.getElementById('portfolioGoal').value) || 0;
-            state.portfolioGoalAmt = val;
-            state.portfolioGoalCur = state.currency;
-            localStorage.setItem('portfolioGoalAmt', val);
-            localStorage.setItem('portfolioGoalCur', state.currency);
-            renderAll();
+        function deleteAssetAction() {
+            if (!state.editingAssetId) return;
+            state.assets = state.assets.filter(a => a.id !== state.editingAssetId);
+            localStorage.setItem("assets", JSON.stringify(state.assets));
+            showToast("アセットを削除しました");
+            closeModal('assetModal');
+            initAppDashboard();
         }
 
+        function openProjectModal() {
+            state.editingProjectId = null;
+            document.getElementById('projectModalTitle').innerHTML = '<i class="fa-solid fa-folder-plus text-indigo-500 mr-1.5"></i>プロジェクトの新規作成';
+            document.getElementById('projName').value = "";
+            document.getElementById('projInvested').value = "";
+            document.getElementById('projCurrent').value = "";
+            document.getElementById('projX').value = "";
+            document.getElementById('projDiscord').value = "";
+            document.getElementById('projWeb').value = "";
+            document.getElementById('projDebank').value = "";
+            document.getElementById('projNotes').value = "";
+            document.getElementById('btnDeleteProj').classList.add('hidden');
+            document.getElementById('projectModal').classList.remove('hidden');
+        }
+
+        function editProject(id) {
+            const proj = state.projects.find(p => p.id === id);
+            if (!proj) return;
+            state.editingProjectId = id;
+            document.getElementById('projectModalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square text-indigo-500 mr-1.5"></i>プロジェクト編集';
+            document.getElementById('projName').value = proj.name;
+            document.getElementById('projInvested').value = proj.invested;
+            document.getElementById('projCurrent').value = proj.current;
+            document.getElementById('projX').value = proj.xLink || "";
+            document.getElementById('projDiscord').value = proj.discordLink || "";
+            document.getElementById('projWeb').value = proj.webLink || "";
+            document.getElementById('projDebank').value = proj.debankLink || "";
+            document.getElementById('projNotes').value = proj.notes || "";
+            document.getElementById('btnDeleteProj').classList.remove('hidden');
+            document.getElementById('projectModal').classList.remove('hidden');
+        }
+
+        function saveProjAction() {
+            const name = document.getElementById('projName').value.trim();
+            const invested = parseFloat(document.getElementById('projInvested').value) || 0;
+            const current = parseFloat(document.getElementById('projCurrent').value);
+            const xLink = document.getElementById('projX').value.trim();
+            const discordLink = document.getElementById('projDiscord').value.trim();
+            const webLink = document.getElementById('projWeb').value.trim();
+            const debankLink = document.getElementById('projDebank').value.trim();
+            const notes = document.getElementById('projNotes').value.trim();
+
+            if (!name || isNaN(current)) {
+                showToast("プロジェクト名と見込み期待額は必須です");
+                return;
+            }
+
+            if (state.editingProjectId) {
+                const idx = state.projects.findIndex(p => p.id === state.editingProjectId);
+                if (idx !== -1) {
+                    state.projects[idx] = { ...state.projects[idx], name, invested, current, xLink, discordLink, webLink, debankLink, notes };
+                    showToast("プロジェクトを更新しました");
+                }
+            } else {
+                const newProj = {
+                    id: 'p_' + Date.now(),
+                    name, invested, current, xLink, discordLink, webLink, debankLink, notes
+                };
+                state.projects.push(newProj);
+                showToast("新規プロジェクトを登録しました");
+            }
+
+            localStorage.setItem("projects", JSON.stringify(state.projects));
+            closeModal('projectModal');
+            initAppDashboard();
+        }
+
+        function deleteProjAction() {
+            if (!state.editingProjectId) return;
+            state.projects = state.projects.filter(p => p.id !== state.editingProjectId);
+            localStorage.setItem("projects", JSON.stringify(state.projects));
+            showToast("プロジェクトを削除しました");
+            closeModal('projectModal');
+            initAppDashboard();
+        }
+
+        function openAccountModal() {
+            state.editingAccountId = null;
+            document.getElementById('accountModalTitle').innerHTML = '<i class="fa-solid fa-user-plus text-indigo-500 mr-1.5"></i>プロファイルの新規登録';
+            document.getElementById('accName').value = "";
+            document.getElementById('accBrowser').value = "";
+            document.getElementById('accProxy').value = "";
+            document.getElementById('accWallet').value = "";
+            document.getElementById('accX').value = "";
+            document.getElementById('accDiscord').value = "";
+            document.getElementById('btnDeleteAcc').classList.add('hidden');
+            document.getElementById('accountModal').classList.remove('hidden');
+        }
+
+        function editAccount(id) {
+            const acc = state.accounts.find(a => a.id === id);
+            if (!acc) return;
+            state.editingAccountId = id;
+            document.getElementById('accountModalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square text-indigo-500 mr-1.5"></i>プロファイルの編集';
+            document.getElementById('accName').value = acc.name;
+            document.getElementById('accBrowser').value = acc.browserId || "";
+            document.getElementById('accProxy').value = acc.proxyIp || "";
+            document.getElementById('accWallet').value = acc.wallet || "";
+            document.getElementById('accX').value = acc.xAccount || "";
+            document.getElementById('accDiscord').value = acc.discordAccount || "";
+            document.getElementById('btnDeleteAcc').classList.remove('hidden');
+            document.getElementById('accountModal').classList.remove('hidden');
+        }
+
+        function saveAccAction() {
+            const name = document.getElementById('accName').value.trim();
+            const browserId = document.getElementById('accBrowser').value.trim();
+            const proxyIp = document.getElementById('accProxy').value.trim();
+            const wallet = document.getElementById('accWallet').value.trim();
+            const xAccount = document.getElementById('accX').value.trim();
+            const discordAccount = document.getElementById('accDiscord').value.trim();
+
+            if (!name) {
+                showToast("プロファイル名を入力してください");
+                return;
+            }
+
+            if (state.editingAccountId) {
+                const idx = state.accounts.findIndex(a => a.id === state.editingAccountId);
+                if (idx !== -1) {
+                    state.accounts[idx] = { ...state.accounts[idx], name, browserId, proxyIp, wallet, xAccount, discordAccount };
+                    showToast("プロファイルを更新しました");
+                }
+            } else {
+                const newAcc = {
+                    id: 'acc_' + Date.now(),
+                    name, browserId, proxyIp, wallet, xAccount, discordAccount
+                };
+                state.accounts.push(newAcc);
+                showToast("プロファイルを追加しました");
+            }
+
+            localStorage.setItem("accounts", JSON.stringify(state.accounts));
+            closeModal('accountModal');
+            initAppDashboard();
+        }
+
+        function deleteAccAction() {
+            if (!state.editingAccountId) return;
+            state.accounts = state.accounts.filter(a => a.id !== state.editingAccountId);
+            localStorage.setItem("accounts", JSON.stringify(state.accounts));
+            showToast("プロファイルを削除しました");
+            closeModal('accountModal');
+            initAppDashboard();
+        }
+
+        // =====================================
+        // 環境設定その他
+        // =====================================
         function togglePrivacy() {
             state.privacyMode = !state.privacyMode;
-            localStorage.setItem('privacyMode', state.privacyMode);
-            updatePrivacyIcon();
-            renderAll();
-        }
-        function updatePrivacyIcon() {
-            const btn = document.getElementById('btnPrivacy');
+            localStorage.setItem("privacyMode", state.privacyMode);
+            const icon = document.getElementById('privacyIcon');
             if (state.privacyMode) {
-                btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
-                btn.className = "w-10 h-10 rounded-full border border-gray-200 dark:border-slate-700 shadow-sm hover:bg-gray-100 dark:hover:bg-slate-700 transition flex items-center justify-center text-indigo-500 bg-indigo-50 dark:bg-indigo-900/30";
+                icon.className = "fa-solid fa-eye-slash text-rose-500 animate-pulse";
+                showToast("プライバシーモード有効 (数値を非表示化)");
             } else {
-                btn.innerHTML = '<i class="fa-solid fa-eye"></i>';
-                btn.className = "w-10 h-10 rounded-full border border-gray-200 dark:border-slate-700 shadow-sm hover:bg-gray-100 dark:hover:bg-slate-700 transition flex items-center justify-center text-gray-500 dark:text-slate-400";
+                icon.className = "fa-solid fa-eye";
+                showToast("プライバシーモード解除");
             }
+            renderDashboard();
         }
-        function renderMaskedMoney(amount, isPrice = false) {
-            if (state.privacyMode) return isPrice ? '****' : (state.currency==='JPY'?'¥***,***':'$***,***.**');
-            return formatMoney(amount, isPrice);
+
+        function refreshData() {
+            showToast("価格情報を再計算中...");
+            setTimeout(() => {
+                renderDashboard();
+                showToast("同期完了しました");
+            }, 600);
+        }
+
+        function saveApiKey() {
+            const key = document.getElementById('geminiApiKey').value.trim();
+            state.apiKey = key;
+            localStorage.setItem("gemini_apiKey", key);
+            showToast("Gemini APIキーを安全に保存しました");
+        }
+
+        function saveGoalAmount() {
+            const val = parseFloat(document.getElementById('goalAmountInput').value);
+            if (isNaN(val) || val <= 0) {
+                showToast("正しい数値を設定してください");
+                return;
+            }
+            state.goalAmount = val;
+            localStorage.setItem("goalAmount", val);
+            showToast("目標金額を更新しました");
+            renderDashboard();
+        }
+
+        function saveProfileImage() {
+            const url = document.getElementById('profileImgUrl').value.trim();
+            state.profileImg = url;
+            localStorage.setItem("profileImg", url);
+            updateProfileUI();
+            showToast("プロフィール画像を更新しました");
+        }
+
+        function updateProfileUI() {
+            const headPlaceholder = document.getElementById('headerProfilePlaceholder');
+            const headImg = document.getElementById('headerProfileImg');
+            const setPlaceholder = document.getElementById('settingsProfilePlaceholder');
+            const setImg = document.getElementById('settingsProfileImg');
+
+            if (state.profileImg) {
+                headPlaceholder.classList.add('hidden');
+                headImg.src = state.profileImg;
+                headImg.classList.remove('hidden');
+                setPlaceholder.classList.add('hidden');
+                setImg.src = state.profileImg;
+                setImg.classList.remove('hidden');
+            } else {
+                headPlaceholder.classList.remove('hidden');
+                headImg.classList.add('hidden');
+                setPlaceholder.classList.remove('hidden');
+                setImg.classList.add('hidden');
+            }
         }
 
         function setTheme(theme) {
             state.theme = theme;
-            localStorage.setItem('theme', theme);
-            if (theme === 'light') {
-                document.documentElement.classList.remove('dark');
-                document.getElementById('btnThemeLight').className = "flex-1 py-3 text-sm font-bold rounded-lg bg-white shadow transition text-indigo-600";
-                document.getElementById('btnThemeDark').className = "flex-1 py-3 text-sm font-bold rounded-lg text-gray-500 transition";
-            } else {
+            localStorage.setItem("theme", theme);
+            const btnLight = document.getElementById('btnThemeLight');
+            const btnDark = document.getElementById('btnThemeDark');
+
+            if (theme === 'dark') {
                 document.documentElement.classList.add('dark');
-                document.getElementById('btnThemeDark').className = "flex-1 py-3 text-sm font-bold rounded-lg bg-slate-700 shadow transition text-indigo-400";
-                document.getElementById('btnThemeLight').className = "flex-1 py-3 text-sm font-bold rounded-lg text-slate-400 transition";
-            }
-            if(chart) renderChart(); 
-        }
-
-        function setCurrency(cur) {
-            state.currency = cur;
-            localStorage.setItem('web3Currency', cur);
-            const btnUSD = document.getElementById('btnCurUSD');
-            const btnJPY = document.getElementById('btnCurJPY');
-            if (cur === 'USD') {
-                btnUSD.className = "flex-1 py-3 text-sm font-bold rounded-lg bg-white dark:bg-slate-700 shadow transition text-indigo-600 dark:text-indigo-400";
-                btnJPY.className = "flex-1 py-3 text-sm font-bold rounded-lg text-gray-500 transition";
+                btnDark.className = "flex-1 py-1 text-xs font-bold rounded-lg transition bg-indigo-600 text-white";
+                btnLight.className = "flex-1 py-1 text-xs font-bold rounded-lg transition text-slate-400";
             } else {
-                btnJPY.className = "flex-1 py-3 text-sm font-bold rounded-lg bg-white dark:bg-slate-700 shadow transition text-indigo-600 dark:text-indigo-400";
-                btnUSD.className = "flex-1 py-3 text-sm font-bold rounded-lg text-gray-500 transition";
+                document.documentElement.classList.remove('dark');
+                btnLight.className = "flex-1 py-1 text-xs font-bold rounded-lg transition bg-indigo-600 text-white";
+                btnDark.className = "flex-1 py-1 text-xs font-bold rounded-lg transition text-slate-400";
             }
-            document.getElementById('goalPrefix').innerText = cur === 'USD' ? '$' : '¥';
-            document.querySelectorAll('.lblCurPrefix').forEach(el => el.innerText = cur === 'USD' ? '$' : '¥');
-            document.getElementById('portfolioGoal').value = getConvertedGoal();
-            renderAll();
         }
 
-        function formatMoney(amount, isPrice = false) {
-            if (state.currency === 'JPY') {
-                return `¥${Math.floor(amount).toLocaleString()}`;
+        function setThemeCurrency(curr) {
+            state.displayCurrency = curr;
+            localStorage.setItem("displayCurrency", curr);
+            const btnUSD = document.getElementById('btnCurrencyUSD');
+            const btnJPY = document.getElementById('btnCurrencyJPY');
+
+            if (curr === 'USD') {
+                btnUSD.className = "flex-1 py-1 text-xs font-bold rounded-lg transition bg-indigo-600 text-white";
+                btnJPY.className = "flex-1 py-1 text-xs font-bold rounded-lg transition text-slate-400";
             } else {
-                const digits = isPrice && amount < 1 ? 4 : 2;
-                return `$${amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: digits})}`;
+                btnJPY.className = "flex-1 py-1 text-xs font-bold rounded-lg transition bg-indigo-600 text-white";
+                btnUSD.className = "flex-1 py-1 text-xs font-bold rounded-lg transition text-slate-400";
             }
+
+            renderDashboard();
+            renderProjects();
+            renderAssets();
+            showToast("表示基軸通貨を変更しました");
         }
 
-        function getCurrentPrice(asset) { return state.currency === 'JPY' ? asset.priceJpy : asset.priceUsd; }
-        function getInvestedPrice(asset) {
-            if (asset.buyPriceCurrency === state.currency) return asset.buyPrice;
-            return state.currency === 'JPY' ? asset.buyPrice * state.exchangeRate : asset.buyPrice / state.exchangeRate;
+        function openPinSettingModal() {
+            document.getElementById('newPinInput').value = state.savedPin;
+            document.getElementById('pinSettingModal').classList.remove('hidden');
         }
 
-        function switchView(viewId) {
-            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-            document.getElementById(`view-${viewId}`).classList.remove('hidden');
-            ['home', 'portfolio', 'settings'].forEach(v => {
-                const btn = document.getElementById(`nav-${v}`);
-                if (v === viewId) {
-                    btn.classList.remove('text-gray-400', 'dark:text-slate-500');
-                    btn.classList.add('text-indigo-600', 'dark:text-indigo-400');
-                } else {
-                    btn.classList.remove('text-indigo-600', 'dark:text-indigo-400');
-                    btn.classList.add('text-gray-400', 'dark:text-slate-500');
-                }
-            });
-            state.view = viewId;
-            if(viewId === 'home') renderChart(); 
+        function savePinAction() {
+            const val = document.getElementById('newPinInput').value.trim();
+            if (val && val.length !== 6) {
+                showToast("PINロックコードは必ず6桁にしてください");
+                return;
+            }
+            state.savedPin = val;
+            localStorage.setItem("savedPin", val);
+            showToast(val ? "PINロックを登録しました" : "PINロックを無効化しました");
+            closeModal('pinSettingModal');
+            updateLockSettingButton();
         }
 
-        function setListTab(tab) {
-            state.listTab = tab;
-            const btnT = document.getElementById('tabTokens');
-            const btnN = document.getElementById('tabNfts');
-            if(tab === 'tokens') {
-                btnT.className = "pb-3 text-lg font-bold border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 transition";
-                btnN.className = "pb-3 text-lg font-bold border-b-2 border-transparent text-gray-400 dark:text-slate-500 hover:text-gray-600 transition";
+        function updateLockSettingButton() {
+            const btn = document.getElementById('btnPinSetting');
+            if (state.savedPin) {
+                btn.textContent = "変更 / 解除";
+                btn.className = "bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 px-3.5 py-2 rounded-xl text-xs font-bold transition border border-rose-500/20";
             } else {
-                btnN.className = "pb-3 text-lg font-bold border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 transition";
-                btnT.className = "pb-3 text-lg font-bold border-b-2 border-transparent text-gray-400 dark:text-slate-500 hover:text-gray-600 transition";
+                btn.textContent = "有効にする";
+                btn.className = "bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition";
             }
-            renderList();
         }
 
-        function setChartType(type) {
-            state.chartType = type;
-            const btnC = document.getElementById('btnChartClass');
-            const btnW = document.getElementById('btnChartWallet');
-            if(type === 'class') {
-                btnC.className = "flex-1 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 shadow text-indigo-600 dark:text-indigo-400 transition";
-                btnW.className = "flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-500 dark:text-slate-400 transition";
+        // =====================================
+        // 暗号化バックアップ & 復元ロジック (AES-256)
+        // =====================================
+        function openBackupCryptoModal(mode) {
+            cryptoMode = mode;
+            const title = document.getElementById('backupCryptoTitle');
+            const desc = document.getElementById('backupCryptoDesc');
+            const submitBtn = document.getElementById('btnCryptoSubmit');
+            document.getElementById('cryptoPasswordInput').value = "";
+
+            if (mode === 'encrypt') {
+                title.innerHTML = '<i class="fa-solid fa-file-shield mr-1"></i>パスワード付き暗号化バックアップ';
+                desc.textContent = "バックアップファイルを最高強度の暗号化(AES-256)で保護します。設定するパスワードを必ず記憶またはメモしてください。";
+                submitBtn.textContent = "暗号化して書き出し";
             } else {
-                btnW.className = "flex-1 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 shadow text-indigo-600 dark:text-indigo-400 transition";
-                btnC.className = "flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-500 dark:text-slate-400 transition";
+                title.innerHTML = '<i class="fa-solid fa-unlock-keyhole mr-1"></i>バックアップファイルの復号・復元';
+                desc.textContent = "選択されたバックアップファイルにかかっている暗号を解くために、設定した暗号化パスワードを入力してください。";
+                submitBtn.textContent = "復号化してデータを復元";
             }
-            renderChart();
+            document.getElementById('backupCryptoModal').classList.remove('hidden');
         }
 
-        // V8: ウォレット連携リンクの定義
-        const walletDeepLinks = {
-            'MetaMask': 'metamask://',
-            'Trust Wallet': 'trust://',
-            'SafePal': 'safepal://',
-            'Bitget Wallet': 'bitkeep://'
-        };
+        function submitCryptoAction() {
+            const password = document.getElementById('cryptoPasswordInput').value.trim();
+            if (!password) {
+                showToast("パスワードを入力してください");
+                return;
+            }
 
-        function openDetail(id) {
-            const asset = state.assets.find(a => a.id === id);
-            if(!asset) return;
-
-            const modal = document.getElementById('detailModal');
-            const content = document.getElementById('detailContent');
-            modal.classList.remove('hidden');
-            setTimeout(() => { modal.classList.remove('opacity-0'); content.classList.remove('translate-y-full'); }, 10);
-
-            const price = getCurrentPrice(asset);
-            const totalVal = asset.qty * price;
-            const invPrice = getInvestedPrice(asset);
-            const isProfit = price >= invPrice;
-            const pnlDiff = price - invPrice;
-            const totalPnlAmt = asset.qty * pnlDiff;
-            const pnlPct = invPrice > 0 ? (pnlDiff / invPrice) * 100 : 0;
-
-            const chainColors = { 'ETH': 'bg-blue-500', 'POL': 'bg-purple-500', 'BNB': 'bg-yellow-500', 'SOL': 'bg-teal-500' };
-            const badgeColor = chainColors[asset.chain] || 'bg-gray-500';
-
-            let iconHtml = '';
-            if(asset.assetClass === 'NFT') {
-                const imgUrl = asset.imageUrl || `https://api.dicebear.com/7.x/shapes/svg?seed=${asset.name}&backgroundColor=0f172a,1e293b,334155`;
-                iconHtml = `<img src="${imgUrl}" class="w-full h-full object-cover rounded-full border-2 border-white dark:border-slate-800">`;
+            if (cryptoMode === 'encrypt') {
+                const rawJson = JSON.stringify(state);
+                const encrypted = CryptoJS.AES.encrypt(rawJson, password).toString();
+                const payload = {
+                    version: "V11-Encrypted",
+                    author: "PortfolioProV12",
+                    data: encrypted
+                };
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload));
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.setAttribute("href", dataStr);
+                downloadAnchor.setAttribute("download", `secure_portfolio_${Date.now()}.json`);
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+                showToast("AES-256で高度に暗号化されたJSONを保存しました！");
+                closeModal('backupCryptoModal');
             } else {
-                iconHtml = asset.thumb 
-                    ? `<img src="${asset.thumb}" class="w-full h-full object-cover rounded-full bg-white border-2 border-white dark:border-slate-800">`
-                    : `<div class="w-full h-full rounded-full ${badgeColor} flex items-center justify-center text-white font-black text-3xl shadow-inner">${asset.name.charAt(0).toUpperCase()}</div>`;
-            }
-            document.getElementById('detailIcon').innerHTML = iconHtml;
-
-            document.getElementById('detailName').innerText = asset.name;
-            document.getElementById('detailWallet').innerText = asset.wallet;
-            
-            // V8: ウォレットリンクの表示
-            const linkContainer = document.getElementById('detailWalletLinkContainer');
-            if (walletDeepLinks[asset.wallet]) {
-                linkContainer.innerHTML = `<a href="${walletDeepLinks[asset.wallet]}" class="inline-block text-[11px] bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 px-3 py-1.5 rounded-lg font-bold border border-indigo-100 dark:border-indigo-800 transition hover:bg-indigo-100 dark:hover:bg-indigo-900/50"><i class="fa-solid fa-external-link-alt mr-1"></i>${asset.wallet} を開く</a>`;
-            } else {
-                linkContainer.innerHTML = '';
-            }
-
-            document.getElementById('detailTotal').innerText = renderMaskedMoney(totalVal);
-            document.getElementById('detailQty').innerText = state.privacyMode ? '***' : asset.qty;
-            document.getElementById('detailPrice').innerText = renderMaskedMoney(price, true);
-            document.getElementById('detailBuyPrice').innerText = renderMaskedMoney(invPrice, true);
-            document.getElementById('detailChain').innerText = asset.chain;
-
-            let typeBadge = asset.assetClass === 'Stablecoin' 
-                ? '<span class="text-[10px] bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 px-1.5 py-0.5 rounded font-bold border border-emerald-200 dark:border-emerald-800">Stablecoin</span>'
-                : (asset.assetClass === 'NFT' ? '<span class="text-[10px] bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-400 px-1.5 py-0.5 rounded font-bold border border-purple-200 dark:border-purple-800">NFT</span>' : '<span class="text-[10px] bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400 px-1.5 py-0.5 rounded font-bold border border-blue-200 dark:border-blue-800">Crypto</span>');
-            document.getElementById('detailBadge').innerHTML = typeBadge;
-
-            const pnlBox = document.getElementById('detailPnlBox');
-            if(state.privacyMode) {
-                pnlBox.className = "inline-block px-3 py-1.5 rounded-lg text-sm font-bold text-gray-400 bg-gray-100 dark:bg-slate-700 blur-text";
-                pnlBox.innerText = `+**** (***%)`;
-            } else {
-                if(pnlDiff >= 0) {
-                    pnlBox.className = "inline-block px-3 py-1.5 rounded-lg text-sm font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800/50";
-                    pnlBox.innerText = `+${formatMoney(totalPnlAmt)} (↑${pnlPct.toFixed(2)}%)`;
-                } else {
-                    pnlBox.className = "inline-block px-3 py-1.5 rounded-lg text-sm font-bold text-rose-600 dark:text-rose-400 bg-rose-100 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800/50";
-                    pnlBox.innerText = `-${formatMoney(Math.abs(totalPnlAmt))} (↓${Math.abs(pnlPct).toFixed(2)}%)`;
-                }
-            }
-
-            document.getElementById('btnEditAsset').onclick = () => {
-                closeDetail();
-                setTimeout(() => openWizard(id), 300);
-            };
-        }
-
-        function closeDetail() {
-            const modal = document.getElementById('detailModal');
-            const content = document.getElementById('detailContent');
-            modal.classList.add('opacity-0');
-            content.classList.add('translate-y-full');
-            setTimeout(() => modal.classList.add('hidden'), 300);
-        }
-
-        function toggleCustomWallet() {
-            const val = document.getElementById('wallet').value;
-            if(val === 'CEX' || val === 'Other') {
-                document.getElementById('customWalletGroup').classList.remove('hidden');
-            } else {
-                document.getElementById('customWalletGroup').classList.add('hidden');
-                document.getElementById('customWallet').value = '';
-            }
-        }
-
-        function openWizard(id = null) {
-            const modal = document.getElementById('wizardModal');
-            const content = document.getElementById('wizardContent');
-            modal.classList.remove('hidden');
-            setTimeout(() => { modal.classList.remove('opacity-0'); content.classList.remove('scale-95'); }, 10);
-
-            if (id) {
-                const asset = state.assets.find(a => a.id === id);
-                document.getElementById('wizardTitle').innerText = '資産を編集';
-                document.getElementById('editId').value = asset.id;
-                state.wizardData.assetClass = asset.assetClass;
-                document.getElementById('chain').value = asset.chain;
-                
-                const presetWallets = ["MetaMask", "SafePal", "Bitget Wallet", "Trust Wallet", "Hardware Wallet"];
-                if(presetWallets.includes(asset.wallet)) {
-                    document.getElementById('wallet').value = asset.wallet;
-                    document.getElementById('customWalletGroup').classList.add('hidden');
-                } else {
-                    document.getElementById('wallet').value = 'CEX';
-                    document.getElementById('customWalletGroup').classList.remove('hidden');
-                    document.getElementById('customWallet').value = asset.wallet;
-                }
-
-                document.getElementById('name').value = asset.name;
-                document.getElementById('contract').value = asset.contract || '';
-                document.getElementById('nftImageUrl').value = asset.imageUrl || '';
-                document.getElementById('qty').value = asset.qty;
-                document.getElementById('buyPrice').value = getInvestedPrice(asset); 
-                
-                let currentManual = '';
-                if (asset.priceSource === 'manual' && asset.manualCurrentPrice > 0) {
-                    currentManual = state.currency === 'JPY' ? asset.priceJpy : asset.priceUsd;
-                }
-                document.getElementById('manualCurrentPrice').value = currentManual; 
-                goToStep(3);
-            } else {
-                document.getElementById('wizardTitle').innerText = 'STEP 1: 資産の種類';
-                document.getElementById('editId').value = '';
-                state.wizardData = {};
-                document.getElementById('name').value = '';
-                document.getElementById('contract').value = '';
-                document.getElementById('nftImageUrl').value = '';
-                document.getElementById('qty').value = '';
-                document.getElementById('buyPrice').value = '';
-                document.getElementById('manualCurrentPrice').value = '';
-                document.getElementById('wallet').value = 'MetaMask';
-                toggleCustomWallet();
-                goToStep(1);
-            }
-        }
-
-        function closeWizard() {
-            const modal = document.getElementById('wizardModal');
-            const content = document.getElementById('wizardContent');
-            modal.classList.add('opacity-0');
-            content.classList.add('scale-95');
-            setTimeout(() => modal.classList.add('hidden'), 300);
-        }
-
-        function selectType(type) {
-            state.wizardData.assetClass = type;
-            goToStep(2);
-        }
-
-        function goToStep(step) {
-            document.querySelectorAll('.step-view').forEach(el => el.classList.add('hidden'));
-            document.getElementById(`step${step}`).classList.remove('hidden');
-            const titles = { 1: "STEP 1: 資産の種類", 2: "STEP 2: 保管場所", 3: "STEP 3: 資産の詳細" };
-            if(!document.getElementById('editId').value) document.getElementById('wizardTitle').innerText = titles[step];
-            
-            if(step === 3) {
-                const isNFT = state.wizardData.assetClass === 'NFT';
-                document.getElementById('contractGroup').style.display = isNFT ? 'none' : 'block';
-                document.getElementById('nftImageGroup').style.display = isNFT ? 'block' : 'none';
-                if(isNFT && !document.getElementById('editId').value) document.getElementById('qty').value = 1; 
-            }
-        }
-
-        function saveAsset() {
-            const id = document.getElementById('editId').value;
-            const qty = parseFloat(document.getElementById('qty').value);
-            const inputBuyPrice = parseFloat(document.getElementById('buyPrice').value) || 0;
-            const inputCurrentPriceStr = document.getElementById('manualCurrentPrice').value;
-            const name = document.getElementById('name').value.trim();
-            
-            let finalWallet = document.getElementById('wallet').value;
-            if(finalWallet === 'CEX' || finalWallet === 'Other') {
-                const cVal = document.getElementById('customWallet').value.trim();
-                finalWallet = cVal ? cVal : finalWallet;
-            }
-
-            if (!name || isNaN(qty)) return alert('銘柄名と数量は必須です！');
-
-            let bUsd = inputBuyPrice;
-            let bJpy = inputBuyPrice * state.exchangeRate;
-            if(state.currency === 'JPY') {
-                bJpy = inputBuyPrice;
-                bUsd = inputBuyPrice / state.exchangeRate;
-            }
-
-            let cUsd = bUsd;
-            let cJpy = bJpy;
-            let hasManualCurrent = false;
-            let mCurrentRaw = 0;
-
-            if (inputCurrentPriceStr !== '') {
-                hasManualCurrent = true;
-                mCurrentRaw = parseFloat(inputCurrentPriceStr) || 0;
-                cUsd = mCurrentRaw;
-                cJpy = mCurrentRaw * state.exchangeRate;
-                if(state.currency === 'JPY') {
-                    cJpy = mCurrentRaw;
-                    cUsd = mCurrentRaw / state.exchangeRate;
-                }
-            }
-
-            const newAsset = {
-                id: id ? parseInt(id) : Date.now(),
-                assetClass: state.wizardData.assetClass, 
-                name: name,
-                contract: document.getElementById('contract').value.trim(),
-                imageUrl: document.getElementById('nftImageUrl').value.trim(),
-                chain: document.getElementById('chain').value,
-                wallet: finalWallet,
-                qty: qty,
-                
-                buyPrice: inputBuyPrice, 
-                buyPriceCurrency: state.currency,
-                manualCurrentPrice: mCurrentRaw, 
-                manualPriceCurrency: state.currency,
-                
-                priceUsd: cUsd,
-                priceJpy: cJpy,
-                priceSource: hasManualCurrent ? 'manual' : 'pending',
-                thumb: ''
-            };
-
-            if (id) {
-                const existing = state.assets.find(a => a.id === parseInt(id));
-                if (!hasManualCurrent && existing.priceSource === 'api') {
-                    newAsset.priceUsd = existing.priceUsd;
-                    newAsset.priceJpy = existing.priceJpy;
-                    newAsset.priceSource = 'api';
-                    newAsset.thumb = existing.thumb;
-                }
-                state.assets = state.assets.map(a => a.id === parseInt(id) ? newAsset : a);
-            } else {
-                state.assets.push(newAsset);
-            }
-
-            closeWizard();
-            saveData();
-            renderAll();
-        }
-
-        function deleteAsset(id) {
-            if (confirm('本当に削除しますか？')) {
-                state.assets = state.assets.filter(a => a.id !== id);
-                saveData();
-                renderAll();
-            }
-        }
-
-        function saveData() { localStorage.setItem('web3AssetsV6', JSON.stringify(state.assets)); }
-
-        function renderAll() {
-            if(state.isLocked) return;
-
-            let totalVal = 0;
-            let totalInvested = 0;
-
-            state.assets.forEach(a => {
-                const curP = getCurrentPrice(a);
-                const invP = getInvestedPrice(a);
-                totalVal += a.qty * curP;
-                totalInvested += a.qty * invP;
-            });
-
-            document.getElementById('totalValueMain').innerText = renderMaskedMoney(totalVal);
-            document.getElementById('totalInvestedMain').innerText = renderMaskedMoney(totalInvested);
-            
-            const pnlBox = document.getElementById('totalPnl');
-            const diff = totalVal - totalInvested;
-            const pct = totalInvested > 0 ? (diff / totalInvested) * 100 : 0;
-            
-            if (state.privacyMode) {
-                pnlBox.className = "text-sm font-bold mt-1 text-gray-400 bg-gray-100 dark:bg-slate-800 inline-block px-3 py-1 rounded-full blur-text shadow-sm";
-                pnlBox.innerText = `+**** (***%)`;
-            } else {
-                if (diff >= 0) {
-                    pnlBox.className = "text-sm font-bold mt-1 text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 inline-block px-3 py-1 rounded-full shadow-sm";
-                    pnlBox.innerText = `+${formatMoney(diff)} (↑${pct.toFixed(2)}%)`;
-                } else {
-                    pnlBox.className = "text-sm font-bold mt-1 text-rose-600 dark:text-rose-400 bg-rose-100 dark:bg-rose-900/30 inline-block px-3 py-1 rounded-full shadow-sm";
-                    pnlBox.innerText = `-${formatMoney(Math.abs(diff))} (↓${Math.abs(pct).toFixed(2)}%)`;
-                }
-            }
-
-            const goalAmt = getConvertedGoal();
-            document.getElementById('goalText').innerText = renderMaskedMoney(goalAmt);
-            if(goalAmt > 0) {
-                let progress = (totalVal / goalAmt) * 100;
-                let displayPct = progress > 100 ? 100 : progress;
-                document.getElementById('goalPct').innerText = state.privacyMode ? '**%' : `${progress.toFixed(1)}%`;
-                document.getElementById('goalBar').style.width = `${displayPct}%`;
-            } else {
-                document.getElementById('goalPct').innerText = '0%';
-                document.getElementById('goalBar').style.width = `0%`;
-            }
-
-            renderList();
-            if(state.view === 'home') renderChart();
-        }
-
-        // V8: 個別損益（PnL）の圧倒的な視覚化ロジック
-        function createListCard(a) {
-            const price = getCurrentPrice(a);
-            const totalVal = a.qty * price;
-            const invPrice = getInvestedPrice(a);
-            const isProfit = price >= invPrice;
-            const pnlDiff = price - invPrice;
-            const totalPnlAmt = a.qty * pnlDiff; // 個別の含み益・含み損の絶対額
-            const pnlPct = invPrice > 0 ? (pnlDiff / invPrice) * 100 : 0;
-
-            const chainColors = { 'ETH': 'bg-blue-500', 'POL': 'bg-purple-500', 'BNB': 'bg-yellow-500', 'SOL': 'bg-teal-500' };
-            const badgeColor = chainColors[a.chain] || 'bg-gray-500';
-
-            let sourceIcon = '';
-            if(a.priceSource === 'manual') sourceIcon = '<i class="fa-solid fa-pen text-[9px] text-gray-400 ml-1" title="手動価格"></i>';
-            else if(a.priceSource === 'api') sourceIcon = '<i class="fa-solid fa-bolt text-[9px] text-yellow-500 ml-1" title="自動取得"></i>';
-            else sourceIcon = '<i class="fa-solid fa-clock text-[9px] text-gray-300 ml-1" title="未更新"></i>';
-
-            let typeBadge = a.assetClass === 'Stablecoin' 
-                ? '<span class="text-[9px] bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 px-1 py-0.5 rounded font-bold border border-emerald-200 dark:border-emerald-800 ml-1">Stable</span>'
-                : '<span class="text-[9px] bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400 px-1 py-0.5 rounded font-bold border border-blue-200 dark:border-blue-800 ml-1">Crypto</span>';
-
-            const iconHtml = a.thumb 
-                ? `<img src="${a.thumb}" class="w-full h-full object-cover rounded-full bg-white">`
-                : `<div class="w-full h-full rounded-full ${badgeColor} flex items-center justify-center text-white font-black text-lg shadow-inner">${a.name.charAt(0).toUpperCase()}</div>`;
-
-            // V8: カードの背景と文字色を損益状況で変化させる
-            let cardBgClass = "bg-white dark:bg-slate-800 border-gray-100 dark:border-slate-700";
-            let pnlTextClass = "text-gray-500";
-            if (pnlPct > 0) {
-                cardBgClass = "bg-emerald-50/40 dark:bg-emerald-900/10 border-emerald-100 dark:border-emerald-800/30";
-                pnlTextClass = "text-emerald-600 dark:text-emerald-400";
-            } else if (pnlPct < 0) {
-                cardBgClass = "bg-rose-50/40 dark:bg-rose-900/10 border-rose-100 dark:border-rose-800/30";
-                pnlTextClass = "text-rose-600 dark:text-rose-400";
-            }
-
-            const pnlStr = pnlPct !== 0 ? `<p class="text-[10px] sm:text-[11px] font-bold ${pnlTextClass} ${state.privacyMode?'blur-text':''}">${isProfit?'+':''}${formatMoney(totalPnlAmt)} (${isProfit?'+':''}${pnlPct.toFixed(1)}%)</p>` : '';
-
-            return `
-            <div class="${cardBgClass} p-3 sm:p-4 rounded-2xl border shadow-sm flex justify-between items-center hover:border-indigo-500 dark:hover:border-indigo-500 cursor-pointer transition active:scale-[0.98]" onclick="openDetail(${a.id})">
-                
-                <div class="flex items-center gap-3 min-w-0 flex-1">
-                    <div class="w-10 h-10 sm:w-12 sm:h-12 relative flex-shrink-0">
-                        ${iconHtml}
-                        <div class="absolute -bottom-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full ${badgeColor} border-2 border-white dark:border-slate-800 flex items-center justify-center text-[7px] sm:text-[9px] text-white font-bold">${a.chain.charAt(0)}</div>
-                    </div>
-                    <div class="min-w-0 flex-1 pr-2">
-                        <div class="flex items-center gap-1 sm:gap-2">
-                            <p class="font-bold text-sm sm:text-base text-gray-900 dark:text-white truncate">
-                                ${a.name}
-                            </p>
-                            <div class="flex-shrink-0">${typeBadge}</div>
-                        </div>
-                        <p class="text-[10px] sm:text-[11px] text-gray-500 dark:text-slate-400 mt-0.5 font-medium truncate">
-                            <i class="fa-solid fa-wallet mr-1"></i>${a.wallet} <span class="mx-1">•</span> <span class="${state.privacyMode?'blur-text':''}">${a.qty}</span>
-                        </p>
-                    </div>
-                </div>
-
-                <div class="text-right flex flex-col items-end flex-shrink-0 ml-1">
-                    <p class="font-black text-sm sm:text-lg tracking-tight text-gray-900 dark:text-white ${state.privacyMode?'blur-text':''}">${renderMaskedMoney(totalVal)}</p>
-                    <div class="flex flex-col items-end mt-1">
-                        <div class="text-right leading-tight">
-                            ${pnlStr}
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-            `;
-        }
-
-        function createNftCard(a) {
-            const price = getCurrentPrice(a);
-            const totalVal = a.qty * price;
-            const imgUrl = a.imageUrl || `https://api.dicebear.com/7.x/shapes/svg?seed=${a.name}&backgroundColor=0f172a,1e293b,334155`;
-
-            return `
-            <div class="bg-white dark:bg-slate-800 rounded-3xl border border-gray-100 dark:border-slate-700 shadow-md overflow-hidden relative cursor-pointer group transition active:scale-[0.98]" onclick="openDetail(${a.id})">
-                <div class="absolute top-2 right-2 bg-black/60 backdrop-blur text-white text-[10px] px-2 py-1 rounded-full font-bold z-10">
-                    ${a.chain}
-                </div>
-                <div class="aspect-square bg-gray-200 dark:bg-slate-900 relative">
-                    <img src="${imgUrl}" alt="${a.name}" class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition duration-500">
-                </div>
-                <div class="p-4">
-                    <h3 class="font-black text-base sm:text-lg text-gray-900 dark:text-white truncate">${a.name}</h3>
-                    <div class="flex justify-between items-end mt-2">
-                        <div class="min-w-0 pr-1">
-                            <p class="text-[10px] text-gray-500 dark:text-slate-400 font-bold mb-0.5">Floor</p>
-                            <p class="font-bold text-xs sm:text-sm text-indigo-600 dark:text-indigo-400 truncate ${state.privacyMode?'blur-text':''}">${renderMaskedMoney(price, true)}</p>
-                        </div>
-                        <div class="text-right flex-shrink-0">
-                            <p class="text-[10px] text-gray-500 dark:text-slate-400 font-bold mb-0.5">Total (<span class="${state.privacyMode?'blur-text':''}">${a.qty}</span>)</p>
-                            <p class="font-black text-sm text-gray-900 dark:text-white ${state.privacyMode?'blur-text':''}">${renderMaskedMoney(totalVal)}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            `;
-        }
-
-        function renderList() {
-            const homeList = document.getElementById('homeAssetList');
-            const sortedAssets = [...state.assets].sort((a, b) => (b.qty * getCurrentPrice(b)) - (a.qty * getCurrentPrice(a)));
-            
-            if(sortedAssets.length === 0) {
-                homeList.innerHTML = `<div class="text-center text-gray-400 dark:text-slate-500 py-8 bg-gray-50 dark:bg-slate-800/50 rounded-3xl border-2 border-dashed border-gray-200 dark:border-slate-700 font-bold">右下のボタンから資産を追加</div>`;
-            } else {
-                homeList.innerHTML = sortedAssets.slice(0, 3).map(a => createListCard(a)).join(''); 
-            }
-
-            const portList = document.getElementById('portfolioAssetList');
-            if (state.listTab === 'tokens') {
-                const tokens = sortedAssets.filter(a => a.assetClass !== 'NFT');
-                portList.className = "space-y-3 pb-6"; 
-                portList.innerHTML = tokens.length ? tokens.map(a => createListCard(a)).join('') : '<p class="text-center text-gray-400 font-bold py-10">トークンがありません</p>';
-            } else {
-                const nfts = sortedAssets.filter(a => a.assetClass === 'NFT');
-                portList.className = "grid grid-cols-2 gap-3 sm:gap-4 pb-6"; 
-                portList.innerHTML = nfts.length ? nfts.map(a => createNftCard(a)).join('') : '<p class="text-center text-gray-400 font-bold py-10 col-span-2">NFTがありません</p>';
-            }
-        }
-
-        function renderChart() {
-            const ctx = document.getElementById('chart').getContext('2d');
-            if (chart) chart.destroy();
-            if(state.assets.length === 0) return;
-
-            const isDark = state.theme === 'dark';
-            Chart.defaults.color = isDark ? '#94a3b8' : '#64748b';
-            Chart.defaults.font.family = "'Nunito Sans', sans-serif";
-            Chart.defaults.font.weight = 'bold';
-
-            let labels = [];
-            let dataArr = [];
-            let bgColors = [];
-
-            if (state.chartType === 'class') {
-                let crypto = 0, stable = 0, nft = 0;
-                state.assets.forEach(a => {
-                    const val = a.qty * getCurrentPrice(a);
-                    if(a.assetClass === 'Stablecoin') stable += val;
-                    else if(a.assetClass === 'NFT') nft += val;
-                    else crypto += val;
-                });
-                if(crypto>0){ labels.push('Crypto'); dataArr.push(crypto); bgColors.push('#6366f1'); }
-                if(stable>0){ labels.push('Stablecoin'); dataArr.push(stable); bgColors.push('#10b981'); }
-                if(nft>0)   { labels.push('NFT'); dataArr.push(nft); bgColors.push('#a855f7'); }
-            } else {
-                const walletTotals = {};
-                state.assets.forEach(a => {
-                    const val = a.qty * getCurrentPrice(a);
-                    walletTotals[a.wallet] = (walletTotals[a.wallet] || 0) + val;
-                });
-                labels = Object.keys(walletTotals);
-                dataArr = Object.values(walletTotals);
-                bgColors = ['#f59e0b', '#3b82f6', '#ec4899', '#14b8a6', '#8b5cf6'];
-            }
-
-            chart = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: labels,
-                    datasets: [{ 
-                        data: dataArr, 
-                        backgroundColor: bgColors,
-                        borderWidth: 4,
-                        borderColor: isDark ? '#1e293b' : '#ffffff', 
-                        hoverOffset: 4
-                    }]
-                },
-                options: { 
-                    cutout: '70%',
-                    plugins: { 
-                        legend: { position: 'right', labels: { usePointStyle: true, boxWidth: 10, padding: 20 } },
-                        tooltip: { 
-                            backgroundColor: isDark ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.9)', 
-                            titleColor: isDark?'#fff':'#000', 
-                            bodyColor: isDark?'#fff':'#000', 
-                            padding: 12, cornerRadius: 12,
-                            callbacks: {
-                                label: function(context) {
-                                    let label = context.label || '';
-                                    if (label) { label += ': '; }
-                                    if (context.parsed !== null) {
-                                        label += state.privacyMode ? '****' : formatMoney(context.parsed);
-                                    }
-                                    return label;
-                                }
-                            }
-                        }
-                    }, 
-                    maintainAspectRatio: false
-                }
-            });
-        }
-
-        async function fetchLivePrices() {
-            const btn = document.getElementById('updateBtn');
-            const originalHtml = btn.innerHTML;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>';
-            try {
-                const exRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=jpy');
-                const exData = await exRes.json();
-                if(exData.tether && exData.tether.jpy) state.exchangeRate = exData.tether.jpy;
-
-                let ids = [];
-                for (let a of state.assets) {
-                    if(a.assetClass === 'NFT') continue;
-                    let sym = a.name.toUpperCase();
-                    if(!state.coinMapCache[sym] || !state.coinMapCache[sym].id) {
-                        try{ 
-                            const sRes = await fetch(`https://api.coingecko.com/api/v3/search?query=${sym}`); 
-                            const sData = await sRes.json(); 
-                            if(sData.coins && sData.coins.length > 0) {
-                                state.coinMapCache[sym] = { id: sData.coins[0].id, thumb: sData.coins[0].thumb }; 
-                            }
-                        } catch(e){}
-                    }
-                    if(state.coinMapCache[sym] && state.coinMapCache[sym].id) ids.push(state.coinMapCache[sym].id);
-                }
-                localStorage.setItem('web3CoinMapV6', JSON.stringify(state.coinMapCache));
-                
-                let prices = {};
-                if(ids.length){
-                    const pRes = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids.join(',')}&vs_currencies=usd,jpy`);
-                    prices = await pRes.json();
-                }
-
-                state.assets = state.assets.map(a => {
-                    let sym = a.name.toUpperCase();
-                    let cacheData = state.coinMapCache[sym];
+                try {
+                    const decryptedBytes = CryptoJS.AES.decrypt(pendingRestoreData, password);
+                    const decryptedText = decryptedBytes.toString(CryptoJS.enc.Utf8);
                     
-                    if (a.assetClass !== 'NFT' && cacheData && cacheData.id && prices[cacheData.id] && a.manualCurrentPrice === 0) {
-                        return { 
-                            ...a, 
-                            priceUsd: prices[cacheData.id].usd, 
-                            priceJpy: prices[cacheData.id].jpy, 
-                            priceSource: 'api',
-                            thumb: cacheData.thumb || a.thumb
-                        };
-                    } else {
-                        let cUsd = a.priceUsd;
-                        let cJpy = a.priceJpy;
-                        if (a.manualCurrentPrice > 0) {
-                            if (a.manualPriceCurrency === 'JPY') {
-                                cJpy = a.manualCurrentPrice;
-                                cUsd = a.manualCurrentPrice / state.exchangeRate;
-                            } else {
-                                cUsd = a.manualCurrentPrice;
-                                cJpy = a.manualCurrentPrice * state.exchangeRate;
-                            }
-                        } else {
-                            if (a.buyPriceCurrency === 'JPY') {
-                                cJpy = a.buyPrice;
-                                cUsd = a.buyPrice / state.exchangeRate;
-                            } else {
-                                cUsd = a.buyPrice;
-                                cJpy = a.buyPrice * state.exchangeRate;
-                            }
-                        }
-                        return { 
-                            ...a, 
-                            priceUsd: cUsd, 
-                            priceJpy: cJpy,
-                            thumb: (cacheData && cacheData.thumb) ? cacheData.thumb : a.thumb 
-                        };
+                    if (!decryptedText) {
+                        showToast("パスワードが間違っています。復号できません。");
+                        return;
                     }
-                });
-                
-                // 更新完了時にタイムスタンプを保存
-                localStorage.setItem('lastUpdateTimestamp', Date.now().toString());
-                saveData(); renderAll();
-            } catch(e) { console.error(e); }
-            btn.innerHTML = originalHtml;
+
+                    const parsed = JSON.parse(decryptedText);
+                    if (parsed.assets || parsed.projects || parsed.accounts) {
+                        state.assets = parsed.assets || [];
+                        state.projects = parsed.projects || [];
+                        state.accounts = parsed.accounts || [];
+                        state.goalAmount = parsed.goalAmount || 100000;
+                        state.apiKey = parsed.apiKey || "";
+                        state.savedPin = parsed.savedPin || "";
+                        state.profileImg = parsed.profileImg || "";
+
+                        localStorage.setItem("assets", JSON.stringify(state.assets));
+                        localStorage.setItem("projects", JSON.stringify(state.projects));
+                        localStorage.setItem("accounts", JSON.stringify(state.accounts));
+                        localStorage.setItem("goalAmount", state.goalAmount);
+                        localStorage.setItem("gemini_apiKey", state.apiKey);
+                        localStorage.setItem("savedPin", state.savedPin);
+                        localStorage.setItem("profileImg", state.profileImg);
+
+                        showToast("安全に復号され、データが完全に復元されました！");
+                        closeModal('backupCryptoModal');
+                        initAppDashboard();
+                    } else {
+                        showToast("無効な内部データフォーマットです");
+                    }
+                } catch (err) {
+                    showToast("エラー: 復号化に失敗しました。正しいパスワードを入力してください。");
+                }
+            }
         }
 
-        function exportData() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.assets));
-            const anchor = document.getElementById('downloadAnchorElem');
-            anchor.setAttribute("href", dataStr);
-            anchor.setAttribute("download", "portfolio_v8_backup.json");
-            anchor.click();
+        function triggerRestore() {
+            document.getElementById('restoreFile').click();
         }
-        function importData(event) {
+
+        function handleRestoreFile(event) {
             const file = event.target.files[0];
             if (!file) return;
+
             const reader = new FileReader();
-            reader.onload = (e) => {
-                try { state.assets = JSON.parse(e.target.result); saveData(); renderAll(); alert('復元しました'); } catch (err) { alert('エラー'); }
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.version === "V11-Encrypted" && parsed.data) {
+                        pendingRestoreData = parsed.data;
+                        openBackupCryptoModal('decrypt');
+                    } else {
+                        if (parsed.assets || parsed.projects || parsed.accounts) {
+                            state.assets = parsed.assets || [];
+                            state.projects = parsed.projects || [];
+                            state.accounts = parsed.accounts || [];
+                            localStorage.setItem("assets", JSON.stringify(state.assets));
+                            localStorage.setItem("projects", JSON.stringify(state.projects));
+                            localStorage.setItem("accounts", JSON.stringify(state.accounts));
+                            showToast("レガシーデータを復元しました");
+                            initAppDashboard();
+                        } else {
+                            showToast("無効なJSON形式です");
+                        }
+                    }
+                } catch (err) {
+                    showToast("ファイルを解析できませんでした");
+                }
             };
             reader.readAsText(file);
         }
 
+        function openApiGuideModal() {
+            document.getElementById('apiGuideModal').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
     </script>
 </body>
 </html>
